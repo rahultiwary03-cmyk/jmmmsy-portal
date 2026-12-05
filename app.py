@@ -202,55 +202,77 @@ def get_val_by_keywords(details_dict, keywords, exclude=None):
         return str(details_dict[col]).strip(), col
     return None, None
 
-def detect_status(file_name, sheet_name, selected_cat):
-    if selected_cat != "Auto (File/Sheet ke naam se)":
-        return selected_cat
-    combined = f"{file_name} {sheet_name}".lower()
-    if "success" in combined or "sucess" in combined or "paid" in combined:
-        return "Success"
-    elif "discontinue" in combined or "discountine" in combined or "reject" in combined:
-        return "Discontinued"
-    elif "dbt" in combined or "npci" in combined or "aadhaar" in combined:
-        return "DBT / Aadhaar Mismatch"
-    elif "fail" in combined:
-        return "Failed"
-    else:
-        return f"{sheet_name}"
+def is_error_or_non_success_label(text):
+    t = str(text).lower().strip()
+    bad_tokens = (
+        "fail", "failed", "discontinue", "discountine", "reject", "rejected",
+        "dbt", "mismatch", "error", "invalid", "hold", "pending", "stop", "unpaid"
+    )
+    return any(tok in t for tok in bad_tokens)
 
-def is_from_success_file(sheet_status, source_file):
-    """Sirf wahi record Success mana jayega jo Success file/sheet se aaya ho."""
+def detect_status(file_name, sheet_name, selected_cat):
+    """Sheet ka naam sabse important hai; file ke naam par sirf sheet name se depend karega."""
+    s_low = str(sheet_name).strip().lower()
+
+    if selected_cat != "Auto (File/Sheet ke naam se)":
+        if selected_cat == "Success" and is_error_or_non_success_label(s_low):
+            return f"{sheet_name.strip()} (Non-Success Sheet)"
+        return selected_cat
+
+    # Sheet name ko pehle check karein
+    if is_error_or_non_success_label(s_low):
+        if "discontinue" in s_low or "discountine" in s_low or "reject" in s_low:
+            return f"Discontinued ({sheet_name.strip()})"
+        elif "dbt" in s_low or "npci" in s_low or "aadhaar" in s_low or "mismatch" in s_low:
+            return f"DBT / Mismatch ({sheet_name.strip()})"
+        elif "fail" in s_low:
+            return f"Failed ({sheet_name.strip()})"
+        else:
+            return sheet_name.strip()
+
+    if "success" in s_low or "sucess" in s_low or "paid" in s_low:
+        return "Success"
+
+    # Agar sheet name generic hai (jaise Sheet1), tabhi file name dekhein
+    f_low = str(file_name).strip().lower()
+    if s_low.startswith("sheet") and ("success" in f_low or "sucess" in f_low or "paid" in f_low):
+        return "Success"
+
+    return sheet_name.strip()
+
+def is_from_success_sheet(sheet_status, clean_details):
+    """Sirf wahi record Success hai jo Success sheet se aaya ho aur usme error/fail na ho."""
     s = str(sheet_status).lower().strip()
-    f = str(source_file).lower().strip()
-    if s in ("success", "sucess", "paid"):
-        return True
-    if "success" in f or "sucess" in f:
-        # Agar file ka naam Success hai par sheet Discontinued/Failed/Mismatch hai to False
-        if any(bad in s for bad in ("discontinue", "discountine", "reject", "fail", "dbt", "mismatch", "error")):
+    if is_error_or_non_success_label(s) or "non-success" in s:
+        return False
+    if s in ("success", "sucess", "paid") or s.startswith("success"):
+        # Agar sheet mein Credit_Status explicitly fail/reject dikha raha ho
+        credit_s, _ = get_val_by_keywords(clean_details, ["creditstatus", "paymentstatus", "txnstatus"])
+        if credit_s and any(w in credit_s.lower() for w in ("fail", "reject", "error", "unpaid")):
             return False
         return True
     return False
 
-def get_solution_text(is_success_list, sheet_status, credit_status="", reason="", paid_acc=""):
-    if is_success_list:
-        return "✅ भुगतान सफल रहा है (यह रिकॉर्ड मुख्य Success सूची में दर्ज है)। किसी कार्रवाई की आवश्यकता नहीं है।"
+def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="", paid_acc=""):
+    if is_success_sheet:
+        return "✅ भुगतान सफल रहा है (यह रिकॉर्ड Success शीट में दर्ज है)। किसी कार्रवाई की आवश्यकता नहीं है।"
 
-    # Non-Success list records
-    note = ""
-    if credit_status and "success" in str(credit_status).lower():
-        note = f" (नोट: यह रिकॉर्ड मुख्य Success सूची में नहीं है; शीट कॉलम में '{credit_status}' दर्ज है"
+    extra_credit = ""
+    if credit_status:
+        extra_credit = f" [शीट Status: {credit_status}"
         if paid_acc:
-            note += f", खाता {paid_acc}"
-        note += "।)"
+            extra_credit += f", खाता: {paid_acc}"
+        extra_credit += "]"
 
     s = str(sheet_status).lower()
     if "discontinue" in s or "discountine" in s or "reject" in s:
-        base = f"❌ यह रिकॉर्ड Success सूची में नहीं है — पोर्टल से निरस्त (Discontinued): {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।"
+        return f"❌ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।{extra_credit}"
     elif "dbt" in s or "aadhaar" in s or "npci" in s or "mismatch" in s:
-        base = "⚠️ यह रिकॉर्ड मुख्य Success सूची में नहीं है (DBT/आधार/नाम मिलान सूची में है)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।"
+        return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
+    elif "fail" in s:
+        return f"❌ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     else:
-        base = f"❌ यह रिकॉर्ड मुख्य Success सूची में नहीं है ({sheet_status})। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।"
-
-    return base + note
+        return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
 
 def get_db_size_mb():
     try:
@@ -351,8 +373,8 @@ with tab1:
                             if v is not None and str(v).strip() not in ("", "nan", "None")
                         }
 
-                        # Strict Rule: Sirf Success file/sheet ka record hi Success mana jayega
-                        success_file_flag = is_from_success_file(sheet_status, src_file)
+                        # Sheet-based status evaluation
+                        success_sheet_flag = is_from_success_sheet(sheet_status, clean_details)
                         credit_status_val, _ = get_val_by_keywords(
                             clean_details,
                             ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
@@ -392,8 +414,13 @@ with tab1:
                             ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"], [], "info-item-amber"),
                         ]
 
-                        card_fields = []
-                        grid_items_html = ""
+                        card_fields = [("शीट / श्रेणी", str(sheet_status))]
+                        grid_items_html = (
+                            f'<div class="info-item-purple">'
+                            f'<div class="info-label">शीट / श्रेणी</div>'
+                            f'<div class="info-value">{html.escape(str(sheet_status))}</div>'
+                            f'</div>'
+                        )
                         paid_acc_val = ""
                         for label, kws, excl, css_cls in priority_map:
                             val, matched_col = get_val_by_keywords(clean_details, kws, excl)
@@ -409,12 +436,12 @@ with tab1:
                                     f'</div>'
                                 )
 
-                        # Status Styling strictly by Success file rule
-                        if success_file_flag:
+                        # Status Styling strictly by sheet status
+                        if success_sheet_flag:
                             display_status = "Success"
                             header_cls, sol_cls, status_icon = "card-header-success", "solution-box", "✅"
                         else:
-                            display_status = f"{sheet_status} (Not in Success File)"
+                            display_status = str(sheet_status)
                             s_low = str(sheet_status).lower()
                             if "dbt" in s_low or "aadhaar" in s_low or "mismatch" in s_low or "pending" in s_low:
                                 header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
@@ -423,7 +450,7 @@ with tab1:
 
                         reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
                         solution_text = get_solution_text(
-                            success_file_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
+                            success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
                         )
 
                         # Render VIP Card
@@ -466,6 +493,7 @@ with tab1:
                         # Remaining extra columns in a clean expander
                         extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
                         extra_details["डेटा स्रोत फाइल"] = src_file
+                        extra_details["शीट / श्रेणी"] = sheet_status
                         with st.expander("📋 अन्य सभी विवरण देखें (All Details)"):
                             st.dataframe(
                                 pd.DataFrame(list(extra_details.items()), columns=["विवरण (Field)", "मान (Value)"]),
@@ -489,8 +517,8 @@ with tab2:
         db_size = get_db_size_mb()
         st.markdown(
             f'<div class="metric-box">'
-            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
-            f'<b>💡 नियम:</b> केवल Success फाइल/शीट का डेटा ही <b>Success</b> माना जाएगा।'
+            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier) &nbsp;|&nbsp; '
+            f'<b>💡 नियम:</b> प्रत्येक <b>Sheet</b> के नाम के अनुसार अलग-अलग स्थिति/त्रुटि तय होती है।'
             f'</div>',
             unsafe_allow_html=True
         )
