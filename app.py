@@ -19,116 +19,115 @@ st.set_page_config(
 # --- CUSTOM GREEN & COLOURFUL THEME CSS ---
 st.markdown("""
 <style>
-    .stApp {
-        background: linear-gradient(180deg, #ECFDF5 0%, #F0FDF4 50%, #FFFFFF 100%);
-    }
-    .hero-banner {
-        background: linear-gradient(135deg, #065F46 0%, #059669 50%, #10B981 100%);
-        padding: 24px 20px;
-        border-radius: 18px;
-        color: white;
-        text-align: center;
-        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.28);
-        margin-bottom: 22px;
-    }
-    .hero-banner h1 { color: #FFFFFF !important; font-size: 1.65rem; margin: 0; font-weight: 800; }
-    .hero-banner p { color: #D1FAE5 !important; font-size: 0.98rem; margin-top: 6px; margin-bottom: 0; }
-    .stTabs [data-baseweb="tab-list"] { gap: 10px; background-color: #D1FAE5; padding: 6px; border-radius: 12px; }
-    .stTabs [data-baseweb="tab"] { border-radius: 8px; font-weight: 700; color: #065F46; padding: 8px 16px; }
-    .stTabs [aria-selected="true"] { background-color: #059669 !important; color: #FFFFFF !important; }
-    .stButton > button[kind="primary"] {
-        background: linear-gradient(90deg, #059669, #10B981) !important;
-        color: white !important; border: none !important; border-radius: 10px !important;
-        font-weight: 700 !important; padding: 0.65rem 1.2rem !important;
-        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-    }
-    .metric-box { background: #FFFFFF; border-left: 5px solid #10B981; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
+.stApp {
+    background: linear-gradient(180deg, #ECFDF5 0%, #F0FDF4 50%, #FFFFFF 100%);
+}
+.hero-banner {
+    background: linear-gradient(135deg, #065F46 0%, #059669 50%, #10B981 100%);
+    padding: 24px 20px;
+    border-radius: 18px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(5, 150, 105, 0.28);
+    margin-bottom: 22px;
+}
+.hero-banner h1 { color: #FFFFFF !important; font-size: 1.65rem; margin: 0; font-weight: 800; }
+.hero-banner p { color: #D1FAE5 !important; font-size: 0.98rem; margin-top: 6px; margin-bottom: 0; }
+.stTabs [data-baseweb="tab-list"] { gap: 10px; background-color: #D1FAE5; padding: 6px; border-radius: 12px; }
+.stTabs [data-baseweb="tab"] { border-radius: 8px; font-weight: 700; color: #065F46; padding: 8px 16px; }
+.stTabs [aria-selected="true"] { background-color: #059669 !important; color: #FFFFFF !important; }
+.stButton > button[kind="primary"] {
+    background: linear-gradient(90deg, #059669, #10B981) !important;
+    color: white !important; border: none !important; border-radius: 10px !important;
+    font-weight: 700 !important; padding: 0.65rem 1.2rem !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+.metric-box { background: #FFFFFF; border-left: 5px solid #10B981; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
 
-    /* VIP COLOURFUL RESULT CARD */
-    .result-card {
-        background: #FFFFFF;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 12px 30px rgba(6, 95, 70, 0.14);
-        border: 1px solid #A7F3D0;
-        margin-bottom: 18px;
-    }
-    .card-header-success {
-        background: linear-gradient(90deg, #047857, #10B981);
-        color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .card-header-warn {
-        background: linear-gradient(90deg, #D97706, #F59E0B);
-        color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .card-header-error {
-        background: linear-gradient(90deg, #DC2626, #EF4444);
-        color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .status-pill {
-        background: rgba(255,255,255,0.22);
-        border: 1px solid rgba(255,255,255,0.55);
-        padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: 0.88rem;
-    }
-    /* Beneficiary Top Highlight Strip */
-    .ben-strip {
-        background: linear-gradient(90deg, #ECFDF5, #EFF6FF);
-        padding: 16px 20px;
-        border-bottom: 1px dashed #CBD5E1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-    .ben-name-title { font-size: 0.78rem; color: #059669; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-    .ben-name-val { font-size: 1.35rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
-    .amount-badge {
-        background: linear-gradient(135deg, #059669, #0D9488);
-        color: #FFFFFF;
-        padding: 8px 18px;
-        border-radius: 12px;
-        font-size: 1.2rem;
-        font-weight: 800;
-        box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
-    }
-    .info-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 12px;
-        padding: 18px 20px;
-    }
-    .info-item-green {
-        background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A;
-        border-radius: 10px; padding: 10px 14px;
-    }
-    .info-item-blue {
-        background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB;
-        border-radius: 10px; padding: 10px 14px;
-    }
-    .info-item-purple {
-        background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 4px solid #9333EA;
-        border-radius: 10px; padding: 10px 14px;
-    }
-    .info-item-amber {
-        background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
-        border-radius: 10px; padding: 10px 14px;
-    }
-    .info-label { font-size: 0.76rem; color: #475569; font-weight: 700; margin-bottom: 3px; }
-    .info-value { font-size: 0.98rem; color: #0F172A; font-weight: 800; word-break: break-word; }
+/* VIP COLOURFUL RESULT CARD */
+.result-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(6, 95, 70, 0.14);
+    border: 1px solid #A7F3D0;
+    margin-bottom: 18px;
+}
+.card-header-success {
+    background: linear-gradient(90deg, #047857, #10B981);
+    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.card-header-warn {
+    background: linear-gradient(90deg, #D97706, #F59E0B);
+    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.card-header-error {
+    background: linear-gradient(90deg, #DC2626, #EF4444);
+    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.status-pill {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.55);
+    padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: 0.88rem;
+}
+.ben-strip {
+    background: linear-gradient(90deg, #ECFDF5, #EFF6FF);
+    padding: 16px 20px;
+    border-bottom: 1px dashed #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ben-name-title { font-size: 0.78rem; color: #059669; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.ben-name-val { font-size: 1.35rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
+.amount-badge {
+    background: linear-gradient(135deg, #059669, #0D9488);
+    color: #FFFFFF;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    padding: 18px 20px;
+}
+.info-item-green {
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A;
+    border-radius: 10px; padding: 10px 14px;
+}
+.info-item-blue {
+    background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB;
+    border-radius: 10px; padding: 10px 14px;
+}
+.info-item-purple {
+    background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 4px solid #9333EA;
+    border-radius: 10px; padding: 10px 14px;
+}
+.info-item-amber {
+    background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
+    border-radius: 10px; padding: 10px 14px;
+}
+.info-label { font-size: 0.76rem; color: #475569; font-weight: 700; margin-bottom: 3px; }
+.info-value { font-size: 0.98rem; color: #0F172A; font-weight: 800; word-break: break-word; }
 
-    .solution-box {
-        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-        background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.93rem; font-weight: 600;
-    }
-    .solution-box-warn {
-        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-        background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.93rem; font-weight: 600;
-    }
-    .solution-box-error {
-        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-        background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.93rem; font-weight: 600;
-    }
+.solution-box {
+    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+    background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.93rem; font-weight: 600;
+}
+.solution-box-warn {
+    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.93rem; font-weight: 600;
+}
+.solution-box-error {
+    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+    background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.93rem; font-weight: 600;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -248,57 +247,45 @@ def render_print_button(month, status, ben_name, amount, fields_list, solution_t
         f'<td style="padding:8px 12px;border:1px solid #cbd5e1;font-weight:600;">{html.escape(val)}</td></tr>'
         for lbl, val in all_rows if val
     )
-    receipt_html = f"""
-    <html>
-    <head>
-        <title>JMMMSY पावती रसीद</title>
-        <style>
-            body {{ font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }}
-            .box {{ border: 2px solid #059669; border-radius: 12px; padding: 22px; max-width: 720px; margin: auto; }}
-            h2 {{ text-align: center; color: #065f46; margin: 0 0 6px 0; }}
-            p.sub {{ text-align: center; color: #475569; margin: 0 0 16px 0; font-size: 14px; font-weight: bold; }}
-            table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }}
-            .sol {{ margin-top: 16px; padding: 12px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; font-size: 13px; }}
-        </style>
-    </head>
-    <body>
-        <div class="box">
-            <h2>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>
-            <p class="sub">भुगतान स्थिति पावती रसीद | माह: {html.escape(str(month))} | स्थिति: {html.escape(str(status))}</p>
-            <table>{rows_html}</table>
-            <div class="sol"><b>समाधान / टिप्पणी:</b> {html.escape(solution_text)}</div>
-            <p style="text-align:right; font-size:11px; color:gray; margin-top:16px;">प्रिंट तिथि: {datetime.now().strftime('%d-%m-%Y %H:%M')}</p>
-        </div>
-    </body>
-    </html>
-    """
+    receipt_html = (
+        f'<html><head><title>JMMMSY पावती रसीद</title>'
+        f'<style>body{{font-family:Arial,sans-serif;padding:24px;color:#0f172a;}}'
+        f'.box{{border:2px solid #059669;border-radius:12px;padding:22px;max-width:720px;margin:auto;}}'
+        f'h2{{text-align:center;color:#065f46;margin:0 0 6px 0;}}'
+        f'p.sub{{text-align:center;color:#475569;margin:0 0 16px 0;font-size:14px;font-weight:bold;}}'
+        f'table{{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}}'
+        f'.sol{{margin-top:16px;padding:12px;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;font-size:13px;}}</style>'
+        f'</head><body><div class="box">'
+        f'<h2>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>'
+        f'<p class="sub">भुगतान स्थिति पावती रसीद | माह: {html.escape(str(month))} | स्थिति: {html.escape(str(status))}</p>'
+        f'<table>{rows_html}</table>'
+        f'<div class="sol"><b>समाधान / टिप्पणी:</b> {html.escape(solution_text)}</div>'
+        f'<p style="text-align:right;font-size:11px;color:gray;margin-top:16px;">प्रिंट तिथि: {datetime.now().strftime("%d-%m-%Y %H:%M")}</p>'
+        f'</div></body></html>'
+    )
     safe_json = json.dumps(receipt_html)
     components.html(f"""
-        <button onclick="printReceipt()" style="
-            width: 100%; background: #FFFFFF; color: #065F46;
-            border: 2px solid #059669; border-radius: 8px;
-            padding: 8px 14px; font-weight: 700; font-size: 14px;
-            cursor: pointer; font-family: sans-serif;
-        ">🖨️ पावती रसीद प्रिंट करें</button>
-        <script>
-            function printReceipt() {{
-                var htmlContent = {safe_json};
-                var w = window.open("", "_blank", "width=800,height=650");
-                w.document.write(htmlContent);
-                w.document.close();
-                w.focus();
-                setTimeout(function() {{ w.print(); }}, 300);
-            }}
-        </script>
-    """, height=46)
+<button onclick="printReceipt()" style="width:100%;background:#FFFFFF;color:#065F46;border:2px solid #059669;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:sans-serif;">🖨️ पावती रसीद प्रिंट करें</button>
+<script>
+function printReceipt() {{
+    var htmlContent = {safe_json};
+    var w = window.open("", "_blank", "width=800,height=650");
+    w.document.write(htmlContent);
+    w.document.close();
+    w.focus();
+    setTimeout(function() {{ w.print(); }}, 300);
+}}
+</script>
+""", height=46)
 
 # --- HEADER BANNER ---
-st.markdown("""
-    <div class="hero-banner">
-        <h1>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h1>
-        <p>मासिक भुगतान स्थिति एवं स्थायी (Permanent) खोज पोर्टल</p>
-    </div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="hero-banner">'
+    '<h1>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h1>'
+    '<p>मासिक भुगतान स्थिति एवं स्थायी (Permanent) खोज पोर्टल</p>'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजें", "📤 एडमिन: मासिक Excel अपलोड"])
 
@@ -351,10 +338,12 @@ with tab1:
                             amount_val = f"₹{amount_val}"
 
                         used_cols = set()
-                        if name_col: used_cols.add(name_col)
-                        if amt_col: used_cols.add(amt_col)
+                        if name_col:
+                            used_cols.add(name_col)
+                        if amt_col:
+                            used_cols.add(amt_col)
 
-                        # 2. Categorized Colourful Grid Mapping: (Label, Keywords, Exclude, CSS Class)
+                        # 2. Categorized Colourful Grid Mapping
                         priority_map = [
                             ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
                             ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
@@ -375,11 +364,12 @@ with tab1:
                             if val and matched_col not in used_cols:
                                 card_fields.append((label, val))
                                 used_cols.add(matched_col)
-                                grid_items_html += f"""
-                                <div class="{css_cls}">
-                                    <div class="info-label">{html.escape(label)}</div>
-                                    <div class="info-value">{html.escape(val)}</div>
-                                </div>"""
+                                grid_items_html += (
+                                    f'<div class="{css_cls}">'
+                                    f'<div class="info-label">{html.escape(label)}</div>'
+                                    f'<div class="info-value">{html.escape(val)}</div>'
+                                    f'</div>'
+                                )
 
                         # Status Styling
                         s_low = str(status).lower()
@@ -393,28 +383,24 @@ with tab1:
                         reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
                         solution_text = get_solution_text(status, reason_val or "")
 
-                        # Render VIP Card
-                        card_html = f"""
-                        <div class="result-card">
-                            <div class="{header_cls}">
-                                <div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>
-                                <div class="status-pill">{status_icon} {html.escape(str(status))}</div>
-                            </div>
-                            <div class="ben-strip">
-                                <div>
-                                    <div class="ben-name-title">👤 लाभार्थी का नाम</div>
-                                    <div class="ben-name-val">{html.escape(ben_name or 'विवरण नीचे देखें')}</div>
-                                </div>
-                                <div class="amount-badge">{html.escape(amount_val or '₹2,500')}</div>
-                            </div>
-                            <div class="info-grid">
-                                {grid_items_html}
-                            </div>
-                            <div class="{sol_cls}">
-                                💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}
-                            </div>
-                        </div>
-                        """
+                        # Render VIP Card (Zero leading spaces -> clean HTML render!)
+                        card_html = (
+                            f'<div class="result-card">'
+                            f'<div class="{header_cls}">'
+                            f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
+                            f'<div class="status-pill">{status_icon} {html.escape(str(status))}</div>'
+                            f'</div>'
+                            f'<div class="ben-strip">'
+                            f'<div>'
+                            f'<div class="ben-name-title">👤 लाभार्थी का नाम</div>'
+                            f'<div class="ben-name-val">{html.escape(ben_name or "विवरण नीचे देखें")}</div>'
+                            f'</div>'
+                            f'<div class="amount-badge">{html.escape(amount_val or "₹2,500")}</div>'
+                            f'</div>'
+                            f'<div class="info-grid">{grid_items_html}</div>'
+                            f'<div class="{sol_cls}">💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}</div>'
+                            f'</div>'
+                        )
                         st.markdown(card_html, unsafe_allow_html=True)
 
                         # Action Buttons Row (WhatsApp + Print Receipt)
@@ -458,12 +444,13 @@ with tab2:
         st.success("✅ एडमिन लॉगिन सफल (Supabase Cloud Connected)")
 
         db_size = get_db_size_mb()
-        st.markdown(f"""
-            <div class="metric-box">
-                <b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  | 
-                <b>💡 सुझाव:</b> बड़ी फाइलें एक-एक करके <b>Append</b> मोड में अपलोड करें।
-            </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="metric-box">'
+            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
+            f'<b>💡 सुझाव:</b> बड़ी फाइलें एक-एक करके <b>Append</b> मोड में अपलोड करें।'
+            f'</div>',
+            unsafe_allow_html=True
+        )
 
         col1, col2 = st.columns(2)
         months = [
