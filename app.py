@@ -217,33 +217,40 @@ def detect_status(file_name, sheet_name, selected_cat):
     else:
         return f"{sheet_name}"
 
-def resolve_effective_status(sheet_status, clean_details):
-    """Credit_Status / Payment_Status ko sheet ke naam se zyada priority dein."""
-    credit_status, _ = get_val_by_keywords(
-        clean_details,
-        ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus", "status"],
-        exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
-    )
-    if credit_status:
-        return credit_status
-    return sheet_status
+def is_from_success_file(sheet_status, source_file):
+    """Sirf wahi record Success mana jayega jo Success file/sheet se aaya ho."""
+    s = str(sheet_status).lower().strip()
+    f = str(source_file).lower().strip()
+    if s in ("success", "sucess", "paid"):
+        return True
+    if "success" in f or "sucess" in f:
+        # Agar file ka naam Success hai par sheet Discontinued/Failed/Mismatch hai to False
+        if any(bad in s for bad in ("discontinue", "discountine", "reject", "fail", "dbt", "mismatch", "error")):
+            return False
+        return True
+    return False
 
-def get_solution_text(effective_status, sheet_status="", reason="", paid_acc=""):
-    s = str(effective_status).lower()
-    sh = str(sheet_status).lower()
-    if "success" in s or "sucess" in s or "paid" in s or "credit" in s and "fail" not in s and "reject" not in s:
-        extra = ""
+def get_solution_text(is_success_list, sheet_status, credit_status="", reason="", paid_acc=""):
+    if is_success_list:
+        return "✅ भुगतान सफल रहा है (यह रिकॉर्ड मुख्य Success सूची में दर्ज है)। किसी कार्रवाई की आवश्यकता नहीं है।"
+
+    # Non-Success list records
+    note = ""
+    if credit_status and "success" in str(credit_status).lower():
+        note = f" (नोट: यह रिकॉर्ड मुख्य Success सूची में नहीं है; शीट कॉलम में '{credit_status}' दर्ज है"
         if paid_acc:
-            extra = f" (भुगतान आधार-सीडेड खाते {paid_acc} में जमा हुआ है।)"
-        elif "dbt" in sh or "aadhaar" in sh or "mismatch" in sh:
-            extra = " (नोट: भुगतान आधार-सीडेड NPCI/DBT खाते में हुआ है।)"
-        return f"✅ भुगतान सफल रहा है। किसी कार्रवाई की आवश्यकता नहीं है।{extra}"
-    elif "discontinue" in s or "discountine" in s or "reject" in s:
-        return f"⚠️ पोर्टल से निरस्त (Discontinued): {reason if reason else 'विवरण देखें'}। समाधान: संबंधित वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय (Block Office) में संपर्क कर सुधार करवाएं।"
-    elif "dbt" in s or "aadhaar" in s or "npci" in s or "seed" in s:
-        return "⚠️ आधार/DBT सीडिंग समस्या: अपने बैंक शाखा में जाकर आधार को NPCI/DBT से लिंक (Seed) करवाएं तथा पासबुक व आधार में नाम का मिलान करवाएं।"
+            note += f", खाता {paid_acc}"
+        note += "।)"
+
+    s = str(sheet_status).lower()
+    if "discontinue" in s or "discountine" in s or "reject" in s:
+        base = f"❌ यह रिकॉर्ड Success सूची में नहीं है — पोर्टल से निरस्त (Discontinued): {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।"
+    elif "dbt" in s or "aadhaar" in s or "npci" in s or "mismatch" in s:
+        base = "⚠️ यह रिकॉर्ड मुख्य Success सूची में नहीं है (DBT/आधार/नाम मिलान सूची में है)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।"
     else:
-        return "⚠️ भुगतान विफल (Failed): कृपया अपने बैंक खाते की e-KYC, आधार सीडिंग और प्रखंड कार्यालय में विवरण की जांच करवाएं।"
+        base = f"❌ यह रिकॉर्ड मुख्य Success सूची में नहीं है ({sheet_status})। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।"
+
+    return base + note
 
 def get_db_size_mb():
     try:
@@ -344,8 +351,13 @@ with tab1:
                             if v is not None and str(v).strip() not in ("", "nan", "None")
                         }
 
-                        # Effective Status (Credit_Status ko priority)
-                        effective_status = resolve_effective_status(sheet_status, clean_details)
+                        # Strict Rule: Sirf Success file/sheet ka record hi Success mana jayega
+                        success_file_flag = is_from_success_file(sheet_status, src_file)
+                        credit_status_val, _ = get_val_by_keywords(
+                            clean_details,
+                            ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
+                            exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
+                        )
 
                         # 1. Extract Highlight Fields (Name & Amount) accurately
                         ben_name, name_col = get_val_by_keywords(
@@ -363,7 +375,7 @@ with tab1:
                         if amt_col:
                             used_cols.add(amt_col)
 
-                        # 2. Categorized Colourful Grid Mapping (with Creditted_On & Paid_to_Account)
+                        # 2. Categorized Colourful Grid Mapping
                         priority_map = [
                             ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
                             ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
@@ -376,6 +388,7 @@ with tab1:
                             ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
                             ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
                             ("गाँव (Village)", ["village"], [], "info-item-purple"),
+                            ("शीट भुगतान कॉलम (Credit_Status)", ["creditstatus", "paymentstatus"], [], "info-item-amber"),
                             ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"], [], "info-item-amber"),
                         ]
 
@@ -396,24 +409,29 @@ with tab1:
                                     f'</div>'
                                 )
 
-                        # Status Styling based on Effective Status
-                        s_low = str(effective_status).lower()
-                        if ("success" in s_low or "sucess" in s_low or "paid" in s_low) and "fail" not in s_low and "reject" not in s_low:
+                        # Status Styling strictly by Success file rule
+                        if success_file_flag:
+                            display_status = "Success"
                             header_cls, sol_cls, status_icon = "card-header-success", "solution-box", "✅"
-                        elif "dbt" in s_low or "aadhaar" in s_low or "pending" in s_low:
-                            header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
                         else:
-                            header_cls, sol_cls, status_icon = "card-header-error", "solution-box-error", "❌"
+                            display_status = f"{sheet_status} (Not in Success File)"
+                            s_low = str(sheet_status).lower()
+                            if "dbt" in s_low or "aadhaar" in s_low or "mismatch" in s_low or "pending" in s_low:
+                                header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
+                            else:
+                                header_cls, sol_cls, status_icon = "card-header-error", "solution-box-error", "❌"
 
                         reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
-                        solution_text = get_solution_text(effective_status, sheet_status, reason_val or "", paid_acc_val)
+                        solution_text = get_solution_text(
+                            success_file_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
+                        )
 
                         # Render VIP Card
                         card_html = (
                             f'<div class="result-card">'
                             f'<div class="{header_cls}">'
                             f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
-                            f'<div class="status-pill">{status_icon} {html.escape(str(effective_status))}</div>'
+                            f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div>'
                             f'</div>'
                             f'<div class="ben-strip">'
                             f'<div>'
@@ -434,7 +452,7 @@ with tab1:
                             wa_msg = (
                                 f"🌿 JMMMSY भुगतान विवरण ({month})\n"
                                 f"लाभार्थी: {ben_name or 'N/A'}\n"
-                                f"स्थिति: {effective_status}\n"
+                                f"स्थिति: {display_status}\n"
                                 f"राशि: {amount_val or '₹2,500'}\n"
                                 f"खोज नंबर: {search_val}\n"
                                 f"सुझाव: {solution_text}"
@@ -443,7 +461,7 @@ with tab1:
                             st.link_button("📲 व्हाट्सएप पर विवरण भेजें", wa_url, width="stretch")
 
                         with b_col2:
-                            render_print_button(month, effective_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
+                            render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
                         # Remaining extra columns in a clean expander
                         extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
@@ -472,7 +490,7 @@ with tab2:
         st.markdown(
             f'<div class="metric-box">'
             f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
-            f'<b>💡 सुझाव:</b> बड़ी फाइलें एक-एक करके <b>Append</b> मोड में अपलोड करें।'
+            f'<b>💡 नियम:</b> केवल Success फाइल/शीट का डेटा ही <b>Success</b> माना जाएगा।'
             f'</div>',
             unsafe_allow_html=True
         )
