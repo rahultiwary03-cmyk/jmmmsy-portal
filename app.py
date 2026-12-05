@@ -198,7 +198,7 @@ def find_matching_col(columns, keywords, exclude=None):
 
 def get_val_by_keywords(details_dict, keywords, exclude=None):
     col = find_matching_col(list(details_dict.keys()), keywords, exclude)
-    if col and str(details_dict[col]).strip() not in ("", "nan", "None"):
+    if col and str(details_dict[col]).strip() not in ("", "nan", "None", "-"):
         return str(details_dict[col]).strip(), col
     return None, None
 
@@ -217,10 +217,27 @@ def detect_status(file_name, sheet_name, selected_cat):
     else:
         return f"{sheet_name}"
 
-def get_solution_text(status, reason=""):
-    s = str(status).lower()
-    if "success" in s or "sucess" in s or "paid" in s:
-        return "✅ भुगतान सफल रहा है। किसी कार्रवाई की आवश्यकता नहीं है।"
+def resolve_effective_status(sheet_status, clean_details):
+    """Credit_Status / Payment_Status ko sheet ke naam se zyada priority dein."""
+    credit_status, _ = get_val_by_keywords(
+        clean_details,
+        ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus", "status"],
+        exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
+    )
+    if credit_status:
+        return credit_status
+    return sheet_status
+
+def get_solution_text(effective_status, sheet_status="", reason="", paid_acc=""):
+    s = str(effective_status).lower()
+    sh = str(sheet_status).lower()
+    if "success" in s or "sucess" in s or "paid" in s or "credit" in s and "fail" not in s and "reject" not in s:
+        extra = ""
+        if paid_acc:
+            extra = f" (भुगतान आधार-सीडेड खाते {paid_acc} में जमा हुआ है।)"
+        elif "dbt" in sh or "aadhaar" in sh or "mismatch" in sh:
+            extra = " (नोट: भुगतान आधार-सीडेड NPCI/DBT खाते में हुआ है।)"
+        return f"✅ भुगतान सफल रहा है। किसी कार्रवाई की आवश्यकता नहीं है।{extra}"
     elif "discontinue" in s or "discountine" in s or "reject" in s:
         return f"⚠️ पोर्टल से निरस्त (Discontinued): {reason if reason else 'विवरण देखें'}। समाधान: संबंधित वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय (Block Office) में संपर्क कर सुधार करवाएं।"
     elif "dbt" in s or "aadhaar" in s or "npci" in s or "seed" in s:
@@ -295,7 +312,7 @@ tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजे�
 with tab1:
     search_val = st.text_input(
         "आधार संख्या / बैंक खाता संख्या / राशन कार्ड / स्कीम आईडी दर्ज करें:",
-        placeholder="उदाहरण: 754015201323 या खाता संख्या..."
+        placeholder="आधार संख्या या बैंक खाता संख्या दर्ज करें..."
     ).strip()
 
     if st.button("🔍 स्थिति खोजें", type="primary", width="stretch"):
@@ -321,11 +338,14 @@ with tab1:
                 if rows:
                     st.success(f"🎉 कुल {len(rows)} रिकॉर्ड मिले:")
 
-                    for idx, (month, status, src_file, details_dict) in enumerate(rows):
+                    for idx, (month, sheet_status, src_file, details_dict) in enumerate(rows):
                         clean_details = {
                             k: str(v).strip() for k, v in (details_dict or {}).items()
                             if v is not None and str(v).strip() not in ("", "nan", "None")
                         }
+
+                        # Effective Status (Credit_Status ko priority)
+                        effective_status = resolve_effective_status(sheet_status, clean_details)
 
                         # 1. Extract Highlight Fields (Name & Amount) accurately
                         ben_name, name_col = get_val_by_keywords(
@@ -333,7 +353,7 @@ with tab1:
                             ["applicantname", "beneficiaryname", "benname", "name"],
                             exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "scheme"]
                         )
-                        amount_val, amt_col = get_val_by_keywords(clean_details, ["amount", "amt", "rs"])
+                        amount_val, amt_col = get_val_by_keywords(clean_details, ["creditamount", "amount", "amt", "rs"])
                         if amount_val and not amount_val.startswith("₹"):
                             amount_val = f"₹{amount_val}"
 
@@ -343,13 +363,15 @@ with tab1:
                         if amt_col:
                             used_cols.add(amt_col)
 
-                        # 2. Categorized Colourful Grid Mapping
+                        # 2. Categorized Colourful Grid Mapping (with Creditted_On & Paid_to_Account)
                         priority_map = [
                             ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
                             ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
-                            ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], [], "info-item-green"),
+                            ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], ["transaction"], "info-item-green"),
+                            ("भुगतान तिथि (Creditted On)", ["credittedon", "creditedon", "paymentdate", "txndate"], [], "info-item-green"),
+                            ("भुगतान प्राप्त खाता (Paid A/C)", ["paidtoaccount", "creditedaccount", "paidaccount"], [], "info-item-blue"),
+                            ("पंजीकृत खाता संख्या", ["account", "accno", "acno", "bankac"], ["paid", "credited"], "info-item-blue"),
                             ("बैंक का नाम", ["bankname", "bank", "branch"], ["ifsc", "account", "acno"], "info-item-blue"),
-                            ("खाता संख्या", ["account", "accno", "acno", "bankac"], [], "info-item-blue"),
                             ("आईएफएससी कोड (IFSC)", ["ifsc"], [], "info-item-blue"),
                             ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
                             ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
@@ -359,9 +381,12 @@ with tab1:
 
                         card_fields = []
                         grid_items_html = ""
+                        paid_acc_val = ""
                         for label, kws, excl, css_cls in priority_map:
                             val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                             if val and matched_col not in used_cols:
+                                if "भुगतान प्राप्त खाता" in label:
+                                    paid_acc_val = val
                                 card_fields.append((label, val))
                                 used_cols.add(matched_col)
                                 grid_items_html += (
@@ -371,24 +396,24 @@ with tab1:
                                     f'</div>'
                                 )
 
-                        # Status Styling
-                        s_low = str(status).lower()
-                        if "success" in s_low or "sucess" in s_low or "paid" in s_low:
+                        # Status Styling based on Effective Status
+                        s_low = str(effective_status).lower()
+                        if ("success" in s_low or "sucess" in s_low or "paid" in s_low) and "fail" not in s_low and "reject" not in s_low:
                             header_cls, sol_cls, status_icon = "card-header-success", "solution-box", "✅"
-                        elif "dbt" in s_low or "aadhaar" in s_low:
+                        elif "dbt" in s_low or "aadhaar" in s_low or "pending" in s_low:
                             header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
                         else:
                             header_cls, sol_cls, status_icon = "card-header-error", "solution-box-error", "❌"
 
                         reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
-                        solution_text = get_solution_text(status, reason_val or "")
+                        solution_text = get_solution_text(effective_status, sheet_status, reason_val or "", paid_acc_val)
 
-                        # Render VIP Card (Zero leading spaces -> clean HTML render!)
+                        # Render VIP Card
                         card_html = (
                             f'<div class="result-card">'
                             f'<div class="{header_cls}">'
                             f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
-                            f'<div class="status-pill">{status_icon} {html.escape(str(status))}</div>'
+                            f'<div class="status-pill">{status_icon} {html.escape(str(effective_status))}</div>'
                             f'</div>'
                             f'<div class="ben-strip">'
                             f'<div>'
@@ -409,7 +434,7 @@ with tab1:
                             wa_msg = (
                                 f"🌿 JMMMSY भुगतान विवरण ({month})\n"
                                 f"लाभार्थी: {ben_name or 'N/A'}\n"
-                                f"स्थिति: {status}\n"
+                                f"स्थिति: {effective_status}\n"
                                 f"राशि: {amount_val or '₹2,500'}\n"
                                 f"खोज नंबर: {search_val}\n"
                                 f"सुझाव: {solution_text}"
@@ -418,7 +443,7 @@ with tab1:
                             st.link_button("📲 व्हाट्सएप पर विवरण भेजें", wa_url, width="stretch")
 
                         with b_col2:
-                            render_print_button(month, status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
+                            render_print_button(month, effective_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
                         # Remaining extra columns in a clean expander
                         extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
