@@ -25,11 +25,11 @@ st.markdown("""
     .hero-banner {
         background: linear-gradient(135deg, #065F46 0%, #059669 50%, #10B981 100%);
         padding: 24px 20px;
-        border-radius: 16px;
+        border-radius: 18px;
         color: white;
         text-align: center;
-        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
-        margin-bottom: 20px;
+        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.28);
+        margin-bottom: 22px;
     }
     .hero-banner h1 { color: #FFFFFF !important; font-size: 1.65rem; margin: 0; font-weight: 800; }
     .hero-banner p { color: #D1FAE5 !important; font-size: 0.98rem; margin-top: 6px; margin-bottom: 0; }
@@ -39,22 +39,22 @@ st.markdown("""
     .stButton > button[kind="primary"] {
         background: linear-gradient(90deg, #059669, #10B981) !important;
         color: white !important; border: none !important; border-radius: 10px !important;
-        font-weight: 700 !important; padding: 0.6rem 1.2rem !important;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        font-weight: 700 !important; padding: 0.65rem 1.2rem !important;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
     .metric-box { background: #FFFFFF; border-left: 5px solid #10B981; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
 
-    /* VIP RESULT CARD */
+    /* VIP COLOURFUL RESULT CARD */
     .result-card {
         background: #FFFFFF;
-        border-radius: 16px;
+        border-radius: 18px;
         overflow: hidden;
-        box-shadow: 0 8px 24px rgba(6, 95, 70, 0.12);
+        box-shadow: 0 12px 30px rgba(6, 95, 70, 0.14);
         border: 1px solid #A7F3D0;
         margin-bottom: 18px;
     }
     .card-header-success {
-        background: linear-gradient(90deg, #059669, #10B981);
+        background: linear-gradient(90deg, #047857, #10B981);
         color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .card-header-warn {
@@ -67,63 +67,67 @@ st.markdown("""
     }
     .status-pill {
         background: rgba(255,255,255,0.22);
-        border: 1px solid rgba(255,255,255,0.5);
-        padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;
+        border: 1px solid rgba(255,255,255,0.55);
+        padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: 0.88rem;
+    }
+    /* Beneficiary Top Highlight Strip */
+    .ben-strip {
+        background: linear-gradient(90deg, #ECFDF5, #EFF6FF);
+        padding: 16px 20px;
+        border-bottom: 1px dashed #CBD5E1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .ben-name-title { font-size: 0.78rem; color: #059669; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ben-name-val { font-size: 1.35rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
+    .amount-badge {
+        background: linear-gradient(135deg, #059669, #0D9488);
+        color: #FFFFFF;
+        padding: 8px 18px;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
     }
     .info-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
         gap: 12px;
         padding: 18px 20px;
     }
-    .info-item {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #10B981;
-        border-radius: 10px;
-        padding: 10px 14px;
+    .info-item-green {
+        background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A;
+        border-radius: 10px; padding: 10px 14px;
     }
-    .info-label {
-        font-size: 0.78rem;
-        color: #64748B;
-        font-weight: 600;
-        margin-bottom: 3px;
+    .info-item-blue {
+        background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB;
+        border-radius: 10px; padding: 10px 14px;
     }
-    .info-value {
-        font-size: 0.98rem;
-        color: #0F172A;
-        font-weight: 700;
-        word-break: break-word;
+    .info-item-purple {
+        background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 4px solid #9333EA;
+        border-radius: 10px; padding: 10px 14px;
     }
+    .info-item-amber {
+        background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
+        border-radius: 10px; padding: 10px 14px;
+    }
+    .info-label { font-size: 0.76rem; color: #475569; font-weight: 700; margin-bottom: 3px; }
+    .info-value { font-size: 0.98rem; color: #0F172A; font-weight: 800; word-break: break-word; }
+
     .solution-box {
-        margin: 0 20px 18px 20px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: #ECFDF5;
-        border: 1px solid #6EE7B7;
-        color: #065F46;
-        font-size: 0.92rem;
-        font-weight: 600;
+        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+        background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.93rem; font-weight: 600;
     }
     .solution-box-warn {
-        margin: 0 20px 18px 20px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: #FFFBEB;
-        border: 1px solid #FCD34D;
-        color: #92400E;
-        font-size: 0.92rem;
-        font-weight: 600;
+        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+        background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.93rem; font-weight: 600;
     }
     .solution-box-error {
-        margin: 0 20px 18px 20px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: #FEF2F2;
-        border: 1px solid #FCA5A5;
-        color: #991B1B;
-        font-size: 0.92rem;
-        font-weight: 600;
+        margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
+        background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.93rem; font-weight: 600;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -181,18 +185,20 @@ except Exception as e:
 
 # --- HELPER FUNCTIONS ---
 def clean_col_name(col):
-    return str(col).strip().lower().replace(" ", "_").replace("/", "_").replace("-", "_")
+    return str(col).strip().lower().replace(" ", "").replace("_", "").replace("/", "").replace("-", "")
 
-def find_matching_col(columns, keywords):
-    for col in columns:
-        c_low = clean_col_name(col)
-        for kw in keywords:
-            if kw in c_low:
+def find_matching_col(columns, keywords, exclude=None):
+    exclude = exclude or []
+    for kw in keywords:
+        kw_clean = clean_col_name(kw)
+        for col in columns:
+            c_low = clean_col_name(col)
+            if kw_clean in c_low and not any(clean_col_name(ex) in c_low for ex in exclude):
                 return col
     return None
 
-def get_val_by_keywords(details_dict, keywords):
-    col = find_matching_col(list(details_dict.keys()), keywords)
+def get_val_by_keywords(details_dict, keywords, exclude=None):
+    col = find_matching_col(list(details_dict.keys()), keywords, exclude)
     if col and str(details_dict[col]).strip() not in ("", "nan", "None"):
         return str(details_dict[col]).strip(), col
     return None, None
@@ -235,56 +241,55 @@ def get_db_size_mb():
     except Exception:
         return 0.0
 
-def render_print_button(month, status, fields_list, solution_text):
+def render_print_button(month, status, ben_name, amount, fields_list, solution_text):
+    all_rows = [("लाभार्थी का नाम", ben_name), ("भुगतान राशि", amount)] + fields_list
     rows_html = "".join(
-        f"<tr><td style='padding:8px;border:1px solid #cbd5e1;font-weight:bold;background:#f8fafc;'>{html.escape(lbl)}</td>"
-        f"<td style='padding:8px;border:1px solid #cbd5e1;'>{html.escape(val)}</td></tr>"
-        for lbl, val in fields_list
+        f'<tr><td style="padding:8px 12px;border:1px solid #cbd5e1;font-weight:bold;background:#f0fdf4;width:40%;">{html.escape(lbl)}</td>'
+        f'<td style="padding:8px 12px;border:1px solid #cbd5e1;font-weight:600;">{html.escape(val)}</td></tr>'
+        for lbl, val in all_rows if val
     )
     receipt_html = f"""
     <html>
     <head>
         <title>JMMMSY पावती रसीद</title>
         <style>
-            body {{ font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }}
-            .box {{ border: 2px solid #059669; border-radius: 10px; padding: 20px; max-width: 700px; margin: auto; }}
-            h2 {{ text-align: center; color: #065f46; margin: 0 0 5px 0; }}
-            p.sub {{ text-align: center; color: #475569; margin: 0 0 15px 0; font-size: 14px; }}
+            body {{ font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }}
+            .box {{ border: 2px solid #059669; border-radius: 12px; padding: 22px; max-width: 720px; margin: auto; }}
+            h2 {{ text-align: center; color: #065f46; margin: 0 0 6px 0; }}
+            p.sub {{ text-align: center; color: #475569; margin: 0 0 16px 0; font-size: 14px; font-weight: bold; }}
             table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }}
-            .sol {{ margin-top: 15px; padding: 10px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 13px; }}
+            .sol {{ margin-top: 16px; padding: 12px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; font-size: 13px; }}
         </style>
     </head>
     <body>
         <div class="box">
-            <h2>झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>
+            <h2>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>
             <p class="sub">भुगतान स्थिति पावती रसीद | माह: {html.escape(str(month))} | स्थिति: {html.escape(str(status))}</p>
             <table>{rows_html}</table>
             <div class="sol"><b>समाधान / टिप्पणी:</b> {html.escape(solution_text)}</div>
-            <p style="text-align:right; font-size:11px; color:gray; margin-top:15px;">प्रिंट तिथि: {datetime.now().strftime('%d-%m-%Y %H:%M')}</p>
+            <p style="text-align:right; font-size:11px; color:gray; margin-top:16px;">प्रिंट तिथि: {datetime.now().strftime('%d-%m-%Y %H:%M')}</p>
         </div>
     </body>
     </html>
     """
-    b64_html = json.dumps(receipt_html)
+    safe_json = json.dumps(receipt_html)
     components.html(f"""
-        <button onclick='
-            var w = window.open("", "_blank", "width=800,height=650");
-            w.document.write({b64_html});
-            w.document.close();
-            w.focus();
-            setTimeout(function(){{ w.print(); }}, 300);
-        ' style="
-            width: 100%;
-            background: #FFFFFF;
-            color: #065F46;
-            border: 2px solid #059669;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            font-family: sans-serif;
+        <button onclick="printReceipt()" style="
+            width: 100%; background: #FFFFFF; color: #065F46;
+            border: 2px solid #059669; border-radius: 8px;
+            padding: 8px 14px; font-weight: 700; font-size: 14px;
+            cursor: pointer; font-family: sans-serif;
         ">🖨️ पावती रसीद प्रिंट करें</button>
+        <script>
+            function printReceipt() {{
+                var htmlContent = {safe_json};
+                var w = window.open("", "_blank", "width=800,height=650");
+                w.document.write(htmlContent);
+                w.document.close();
+                w.focus();
+                setTimeout(function() {{ w.print(); }}, 300);
+            }}
+        </script>
     """, height=46)
 
 # --- HEADER BANNER ---
@@ -303,7 +308,7 @@ tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजे�
 with tab1:
     search_val = st.text_input(
         "आधार संख्या / बैंक खाता संख्या / राशन कार्ड / स्कीम आईडी दर्ज करें:",
-        placeholder="उदाहरण: 634680863356 या खाता संख्या..."
+        placeholder="उदाहरण: 754015201323 या खाता संख्या..."
     ).strip()
 
     if st.button("🔍 स्थिति खोजें", type="primary", width="stretch"):
@@ -335,70 +340,72 @@ with tab1:
                             if v is not None and str(v).strip() not in ("", "nan", "None")
                         }
 
-                        # Priority Hindi Fields Mapping
+                        # 1. Extract Highlight Fields (Name & Amount) accurately
+                        ben_name, name_col = get_val_by_keywords(
+                            clean_details,
+                            ["applicantname", "beneficiaryname", "benname", "name"],
+                            exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "scheme"]
+                        )
+                        amount_val, amt_col = get_val_by_keywords(clean_details, ["amount", "amt", "rs"])
+                        if amount_val and not amount_val.startswith("₹"):
+                            amount_val = f"₹{amount_val}"
+
+                        used_cols = set()
+                        if name_col: used_cols.add(name_col)
+                        if amt_col: used_cols.add(amt_col)
+
+                        # 2. Categorized Colourful Grid Mapping: (Label, Keywords, Exclude, CSS Class)
                         priority_map = [
-                            ("लाभार्थी का नाम", ["beneficiary_name", "ben_name", "applicant_name", "name"]),
-                            ("पिता / पति का नाम", ["father", "husband", "guardian"]),
-                            ("आधार संख्या", ["aadhaar", "aadhar", "uid"]),
-                            ("खाता संख्या", ["account", "acc_no", "ac_no", "bank_ac"]),
-                            ("बैंक का नाम", ["bank_name", "bankname", "bank"]),
-                            ("आईएफएससी कोड (IFSC)", ["ifsc"]),
-                            ("भुगतान राशि", ["amount", "amt", "rs"]),
-                            ("प्रखंड (Block)", ["block"]),
-                            ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"]),
-                            ("गाँव (Village)", ["village"]),
-                            ("स्कीम / राशन आईडी", ["scheme", "ration", "reg_no", "application", "cpsms"]),
-                            ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"])
+                            ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
+                            ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
+                            ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], [], "info-item-green"),
+                            ("बैंक का नाम", ["bankname", "bank", "branch"], ["ifsc", "account", "acno"], "info-item-blue"),
+                            ("खाता संख्या", ["account", "accno", "acno", "bankac"], [], "info-item-blue"),
+                            ("आईएफएससी कोड (IFSC)", ["ifsc"], [], "info-item-blue"),
+                            ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
+                            ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
+                            ("गाँव (Village)", ["village"], [], "info-item-purple"),
+                            ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"], [], "info-item-amber"),
                         ]
 
                         card_fields = []
-                        used_cols = set()
-                        ben_name_for_wa = ""
-                        amount_for_wa = ""
-
-                        for label, kws in priority_map:
-                            val, matched_col = get_val_by_keywords(clean_details, kws)
+                        grid_items_html = ""
+                        for label, kws, excl, css_cls in priority_map:
+                            val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                             if val and matched_col not in used_cols:
-                                if label == "भुगतान राशि" and not val.startswith("₹"):
-                                    val = f"₹{val}"
-                                    amount_for_wa = val
-                                if label == "लाभार्थी का नाम":
-                                    ben_name_for_wa = val
                                 card_fields.append((label, val))
                                 used_cols.add(matched_col)
+                                grid_items_html += f"""
+                                <div class="{css_cls}">
+                                    <div class="info-label">{html.escape(label)}</div>
+                                    <div class="info-value">{html.escape(val)}</div>
+                                </div>"""
 
                         # Status Styling
                         s_low = str(status).lower()
                         if "success" in s_low or "sucess" in s_low or "paid" in s_low:
-                            header_cls = "card-header-success"
-                            sol_cls = "solution-box"
-                            status_icon = "✅"
+                            header_cls, sol_cls, status_icon = "card-header-success", "solution-box", "✅"
                         elif "dbt" in s_low or "aadhaar" in s_low:
-                            header_cls = "card-header-warn"
-                            sol_cls = "solution-box-warn"
-                            status_icon = "⚠️"
+                            header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
                         else:
-                            header_cls = "card-header-error"
-                            sol_cls = "solution-box-error"
-                            status_icon = "❌"
+                            header_cls, sol_cls, status_icon = "card-header-error", "solution-box-error", "❌"
 
                         reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
                         solution_text = get_solution_text(status, reason_val or "")
 
-                        # Build Grid HTML
-                        grid_items_html = "".join(
-                            f"""<div class="info-item">
-                                    <div class="info-label">{html.escape(lbl)}</div>
-                                    <div class="info-value">{html.escape(val)}</div>
-                                </div>"""
-                            for lbl, val in card_fields
-                        )
-
+                        # Render VIP Card
                         card_html = f"""
                         <div class="result-card">
                             <div class="{header_cls}">
                                 <div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>
                                 <div class="status-pill">{status_icon} {html.escape(str(status))}</div>
+                            </div>
+                            <div class="ben-strip">
+                                <div>
+                                    <div class="ben-name-title">👤 लाभार्थी का नाम</div>
+                                    <div class="ben-name-val">{html.escape(ben_name or 'विवरण नीचे देखें')}</div>
+                                </div>
+                                <div class="amount-badge">{html.escape(amount_val or '₹2,500')}</div>
                             </div>
                             <div class="info-grid">
                                 {grid_items_html}
@@ -415,9 +422,9 @@ with tab1:
                         with b_col1:
                             wa_msg = (
                                 f"🌿 JMMMSY भुगतान विवरण ({month})\n"
-                                f"लाभार्थी: {ben_name_for_wa or 'N/A'}\n"
+                                f"लाभार्थी: {ben_name or 'N/A'}\n"
                                 f"स्थिति: {status}\n"
-                                f"राशि: {amount_for_wa or '₹2500'}\n"
+                                f"राशि: {amount_val or '₹2,500'}\n"
                                 f"खोज नंबर: {search_val}\n"
                                 f"सुझाव: {solution_text}"
                             )
@@ -425,7 +432,7 @@ with tab1:
                             st.link_button("📲 व्हाट्सएप पर विवरण भेजें", wa_url, width="stretch")
 
                         with b_col2:
-                            render_print_button(month, status, card_fields, solution_text)
+                            render_print_button(month, status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
                         # Remaining extra columns in a clean expander
                         extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
@@ -516,9 +523,9 @@ with tab2:
                             status_label = detect_status(uploaded_file.name, sheet_name, file_category)
                             cols = list(df.columns)
                             aadhaar_col = find_matching_col(cols, ["aadhaar", "aadhar", "uid"])
-                            acc_col = find_matching_col(cols, ["account", "acc_no", "ac_no", "bank_ac"])
-                            scheme_col = find_matching_col(cols, ["scheme", "beneficiary_id", "ben_id", "reg_no", "application"])
-                            ration_col = find_matching_col(cols, ["ration", "rc_no", "rc"])
+                            acc_col = find_matching_col(cols, ["account", "accno", "acno", "bankac"])
+                            scheme_col = find_matching_col(cols, ["scheme", "beneficiaryid", "benid", "regno", "application"])
+                            ration_col = find_matching_col(cols, ["ration", "rcno", "rc"])
 
                             batch_size = 5000
                             records = df.to_dict(orient="records")
