@@ -3,17 +3,117 @@ import pandas as pd
 import sqlite3
 import urllib.parse
 import gc
+import os
 from datetime import datetime
 
 # --- PAGE CONFIG ---
 st.set_page_config(
     page_title="JMMMSY Payment Status Portal",
-    page_icon="🏛️",
+    page_icon="🌿",
     layout="centered"
 )
 
+# --- CUSTOM GREEN & COLOURFUL THEME CSS ---
+st.markdown("""
+<style>
+    /* Main Background */
+    .stApp {
+        background: linear-gradient(180deg, #ECFDF5 0%, #F0FDF4 50%, #FFFFFF 100%);
+    }
+    /* Header Banner */
+    .hero-banner {
+        background: linear-gradient(135deg, #065F46 0%, #059669 50%, #10B981 100%);
+        padding: 24px 20px;
+        border-radius: 16px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
+        margin-bottom: 20px;
+    }
+    .hero-banner h1 {
+        color: #FFFFFF !important;
+        font-size: 1.7rem;
+        margin: 0;
+        font-weight: 800;
+    }
+    .hero-banner p {
+        color: #D1FAE5 !important;
+        font-size: 1rem;
+        margin-top: 6px;
+        margin-bottom: 0;
+    }
+    /* Tabs Styling */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 10px;
+        background-color: #D1FAE5;
+        padding: 6px;
+        border-radius: 12px;
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 8px;
+        font-weight: 700;
+        color: #065F46;
+        padding: 8px 16px;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #059669 !important;
+        color: #FFFFFF !important;
+    }
+    /* Primary Buttons */
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #059669, #10B981) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.6rem 1.2rem !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .stButton > button[kind="primary"]:hover {
+        background: linear-gradient(90deg, #047857, #059669) !important;
+    }
+    /* Status Badges */
+    .badge-success {
+        background-color: #DCFCE7;
+        color: #166534;
+        border: 1px solid #4ADE80;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+    .badge-error {
+        background-color: #FEE2E2;
+        color: #991B1B;
+        border: 1px solid #F87171;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+    .badge-warn {
+        background-color: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FBBF24;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+    /* Info Card */
+    .metric-box {
+        background: #FFFFFF;
+        border-left: 5px solid #10B981;
+        padding: 12px 16px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        margin-bottom: 12px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 DB_FILE = "jmmmsy_data.db"
-ADMIN_PASSWORD = "admin123"  # Isko baad mein apni marzi se badal lein
+ADMIN_PASSWORD = "admin123"  # Isko apni marzi se badal lein
 
 # --- DATABASE FUNCTIONS ---
 def get_conn():
@@ -21,6 +121,15 @@ def get_conn():
 
 def init_db():
     conn = get_conn()
+    cursor = conn.cursor()
+    # Purane schema conflict ko automatically fix karein
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='upload_logs'")
+    if cursor.fetchone():
+        cols = [r[1] for r in cursor.execute("PRAGMA table_info(upload_logs)").fetchall()]
+        if "file_name" not in cols or "category" not in cols:
+            cursor.execute("DROP TABLE upload_logs")
+            conn.commit()
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS upload_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,11 +183,17 @@ def get_solution_text(status, reason=""):
     else:
         return "⚠️ भुगतान विफल (Failed): कृपया अपने बैंक खाते की e-KYC, आधार सीडिंग और प्रखंड कार्यालय में विवरण की जांच करवाएं।"
 
-# --- HEADER ---
+def get_db_size_mb():
+    if os.path.exists(DB_FILE):
+        return round(os.path.getsize(DB_FILE) / (1024 * 1024), 2)
+    return 0.0
+
+# --- HEADER BANNER ---
 st.markdown("""
-    <h2 style='text-align: center; color: #1E3A8A;'>🏛️ झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>
-    <p style='text-align: center; color: gray;'>मासिक भुगतान स्थिति एवं लाभार्थी खोज पोर्टल</p>
-    <hr>
+    <div class="hero-banner">
+        <h1>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h1>
+        <p>मासिक भुगतान स्थिति एवं लाभार्थी खोज पोर्टल</p>
+    </div>
 """, unsafe_allow_html=True)
 
 tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजें", "📤 एडमिन: मासिक Excel अपलोड"])
@@ -92,7 +207,7 @@ with tab1:
         placeholder="उदाहरण: 202004974662 या खाता संख्या..."
     ).strip()
 
-    if st.button("🔍 खोजें", type="primary", use_container_width=True):
+    if st.button("🔍 स्थिति खोजें", type="primary", use_container_width=True):
         if not search_val:
             st.warning("कृपया खोजने के लिए कोई नंबर दर्ज करें।")
         else:
@@ -112,22 +227,26 @@ with tab1:
                 conn.close()
 
                 if not df_res.empty:
-                    st.success(f"कुल {len(df_res)} रिकॉर्ड मिले:")
+                    st.success(f"🎉 कुल {len(df_res)} रिकॉर्ड मिले:")
 
                     hide_cols = {"search_aadhaar", "search_account", "search_scheme", "search_ration"}
 
                     for idx, row in df_res.iterrows():
                         month = row.get("payment_month", "N/A")
-                        status = row.get("sheet_status", "Unknown")
-                        is_success = "success" in str(status).lower() or "sucess" in str(status).lower() or "paid" in str(status).lower()
+                        status = str(row.get("sheet_status", "Unknown"))
+                        s_low = status.lower()
+
+                        if "success" in s_low or "sucess" in s_low or "paid" in s_low:
+                            badge_html = f'<span class="badge-success">✅ {status}</span>'
+                        elif "dbt" in s_low or "aadhaar" in s_low:
+                            badge_html = f'<span class="badge-warn">⚠️ {status}</span>'
+                        else:
+                            badge_html = f'<span class="badge-error">❌ {status}</span>'
 
                         with st.container(border=True):
                             col_a, col_b = st.columns([2, 1])
-                            col_a.subheader(f"📅 माह: {month}")
-                            if is_success:
-                                col_b.success(f"स्थिति: {status}")
-                            else:
-                                col_b.error(f"स्थिति: {status}")
+                            col_a.markdown(f"### 📅 माह: {month}")
+                            col_b.markdown(f"<div style='text-align:right; margin-top:8px;'>{badge_html}</div>", unsafe_allow_html=True)
 
                             details = {
                                 k: str(v) for k, v in row.items()
@@ -161,7 +280,16 @@ with tab2:
     pwd = st.text_input("एडमिन पासवर्ड दर्ज करें:", type="password")
 
     if pwd == ADMIN_PASSWORD:
-        st.success("एडमिन लॉगिन सफल!")
+        st.success("✅ एडमिन लॉगिन सफल!")
+
+        # Database Health / Storage Box
+        db_size = get_db_size_mb()
+        st.markdown(f"""
+            <div class="metric-box">
+                <b>💾 वर्तमान डेटाबेस साइज:</b> {db_size} MB  | 
+                <b>💡 सुझाव:</b> बड़ी Excel फाइलें (30MB+) एक-एक करके <b>Append</b> मोड में अपलोड करें।
+            </div>
+        """, unsafe_allow_html=True)
 
         col1, col2 = st.columns(2)
         months = [
@@ -169,7 +297,7 @@ with tab2:
             "July", "August", "September", "October", "November", "December"
         ]
         sel_month = col1.selectbox("माह चुनें (Month)", months, index=datetime.now().month - 1)
-        sel_year = col2.selectbox("वर्ष चुनें (Year)", [2024, 2025, 2026, 2027], index=2)
+        sel_year = col2.selectbox("वर्ष चुनें (Year)", [2024, 2025, 2026, 2027, 2028, 2029, 2030], index=2)
         payment_month_str = f"{sel_month} {sel_year}"
 
         col3, col4 = st.columns(2)
@@ -184,16 +312,15 @@ with tab2:
         )
 
         uploaded_files = st.file_uploader(
-            f"{payment_month_str} की Excel फाइल(ें) अपलोड करें (.xlsx) — बड़ी फाइल एक-एक करके अपलोड करें",
+            f"{payment_month_str} की Excel फाइल अपलोड करें (.xlsx)",
             type=["xlsx"],
             accept_multiple_files=True
         )
 
-        if uploaded_files and st.button("🚀 डेटा प्रोसेस और सेव करें", type="primary"):
+        if uploaded_files and st.button("🚀 डेटा प्रोसेस और सेव करें", type="primary", use_container_width=True):
             conn = get_conn()
             cursor = conn.cursor()
 
-            # Replace mode selected -> delete old data for this month first
             if upload_mode == "इस माह का पुराना डेटा बदलें (Replace)":
                 cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='beneficiaries'")
                 if cursor.fetchone():
@@ -219,6 +346,10 @@ with tab2:
                                 continue
 
                             df = df.dropna(how="all").copy()
+                            # Duplicate column names fix
+                            df.columns = [str(c).strip() for c in df.columns]
+                            df = df.loc[:, ~df.columns.duplicated()]
+
                             status_label = detect_status(uploaded_file.name, sheet_name, file_category)
                             df["sheet_status"] = status_label
                             df["source_file"] = uploaded_file.name
@@ -235,7 +366,7 @@ with tab2:
                             df["search_scheme"] = df[scheme_col].astype(str).str.strip() if scheme_col else ""
                             df["search_ration"] = df[ration_col].astype(str).str.strip() if ration_col else ""
 
-                            # Add any new columns dynamically to SQLite table
+                            # Add any new columns dynamically for future Excel files
                             cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='beneficiaries'")
                             if cursor.fetchone():
                                 existing_cols = [r[1] for r in cursor.execute("PRAGMA table_info(beneficiaries)").fetchall()]
@@ -248,11 +379,9 @@ with tab2:
                             file_rows += len(df)
                             total_saved_all += len(df)
 
-                            # Free RAM after each sheet
                             del df
                             gc.collect()
 
-                        # Log this file
                         cursor.execute("""
                             INSERT INTO upload_logs (payment_month, file_name, category, total_records, uploaded_at)
                             VALUES (?, ?, ?, ?, ?)
@@ -264,7 +393,7 @@ with tab2:
 
                 progress_bar.progress((f_idx + 1) / len(uploaded_files))
 
-            # Create Indexes for instant search
+            # Create Indexes for <1 sec search
             cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='beneficiaries'")
             if cursor.fetchone():
                 for idx_col in ["search_aadhaar", "search_account", "search_scheme", "search_ration", "payment_month"]:
@@ -273,19 +402,39 @@ with tab2:
 
             conn.close()
             if total_saved_all > 0:
-                st.success(f"✅ {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड सफलतापूर्वक सेव हो गए!")
+                st.success(f"🎉 {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड सफलतापूर्वक सेव हो गए!")
 
-        # --- SHOW UPLOADED FILES LOG ---
+        # --- SHOW UPLOADED FILES LOG & DELETE OPTION ---
         st.divider()
         st.subheader("📊 अपलोड की गई फाइलों का रिकॉर्ड")
-        conn = get_conn()
-        logs_df = pd.read_sql_query("SELECT payment_month AS माह, file_name AS फाइल, category AS श्रेणी, total_records AS रिकॉर्ड, uploaded_at AS समय FROM upload_logs ORDER BY id DESC", conn)
-        conn.close()
+        try:
+            conn = get_conn()
+            logs_df = pd.read_sql_query(
+                "SELECT payment_month AS माह, file_name AS फाइल, category AS श्रेणी, total_records AS रिकॉर्ड, uploaded_at AS समय FROM upload_logs ORDER BY id DESC",
+                conn
+            )
+            conn.close()
 
-        if not logs_df.empty:
-            st.dataframe(logs_df, use_container_width=True, hide_index=True)
-        else:
-            st.info("अभी तक किसी भी महीने का डेटा अपलोड नहीं किया गया है।")
+            if not logs_df.empty:
+                st.dataframe(logs_df, use_container_width=True, hide_index=True)
+
+                # Option to delete an old month to free space
+                uploaded_months = sorted(logs_df["माह"].unique().tolist())
+                with st.expander("🗑️ किसी पुराने माह का डेटा डिलीट करें (स्पेस खाली करने के लिए)"):
+                    del_month = st.selectbox("हटाने के लिए माह चुनें:", uploaded_months)
+                    if st.button(f"'{del_month}' का डेटा हटाएं"):
+                        conn = get_conn()
+                        conn.execute("DELETE FROM beneficiaries WHERE payment_month = ?", (del_month,))
+                        conn.execute("DELETE FROM upload_logs WHERE payment_month = ?", (del_month,))
+                        conn.commit()
+                        conn.execute("VACUUM")
+                        conn.close()
+                        st.success(f"✅ {del_month} का डेटा सफलतापूर्वक हटा दिया गया है।")
+                        st.rerun()
+            else:
+                st.info("अभी तक किसी भी महीने का डेटा अपलोड नहीं किया गया है।")
+        except Exception:
+            st.info("अभी तक कोई रिकॉर्ड उपलब्ध नहीं है।")
 
     elif pwd != "":
-        st.error("गलत पासवर्ड!")
+        st.error("❌ गलत पासवर्ड!")
