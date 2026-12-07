@@ -194,6 +194,17 @@ except Exception as e:
 def clean_col_name(col):
     return str(col).strip().lower().replace(" ", "").replace("_", "").replace("/", "").replace("-", "")
 
+def clean_date_str(val):
+    """Date ke peeche se faltu 00:00:00 hatane ke liye."""
+    if not val:
+        return val
+    s = str(val).strip()
+    if s.endswith(" 00:00:00"):
+        return s[:-9].strip()
+    if s.endswith("T00:00:00"):
+        return s[:-9].strip()
+    return s
+
 def find_matching_col(columns, keywords, exclude=None):
     exclude = exclude or []
     for kw in keywords:
@@ -260,7 +271,8 @@ def is_from_success_sheet(sheet_status, clean_details):
 
 def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="", paid_acc=""):
     if is_success_sheet:
-        return "✅ भुगतान सफल रहा है (यह रिकॉर्ड Success शीट में दर्ज है)। किसी कार्रवाई की आवश्यकता नहीं है।"
+        acc_note = f" (खाता संख्या: {paid_acc})" if paid_acc else ""
+        return f"✅ भुगतान सफल रहा है{acc_note}। किसी कार्रवाई की आवश्यकता नहीं है।"
 
     extra_credit = ""
     if credit_status:
@@ -378,7 +390,7 @@ with tab1:
             c_n, c_b, c_mo = st.columns([1.4, 1, 1])
             name_query = c_n.text_input(
                 "लाभार्थी का नाम (Applicant Name):",
-                placeholder="उदाहरण: Sangita"
+                placeholder="उदाहरण: Puja Kumari"
             ).strip()
             block_query = c_b.text_input(
                 "प्रखंड (Block - वैकल्पिक):",
@@ -466,10 +478,11 @@ with tab1:
                         exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
                     )
 
+                    # 1. Beneficiary Name Fix (FullNameinEnglish2 / FavoringAsPerBank1 / ApplicantName; exclude StateName!)
                     ben_name, name_col = get_val_by_keywords(
                         clean_details,
-                        ["applicantname", "beneficiaryname", "benname", "name"],
-                        exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "scheme"]
+                        ["fullnameinenglish2", "fullnameinenglish", "favoringasperbank1", "favoringasperbank", "applicantname", "beneficiaryname", "benname", "fullname", "favoring", "name"],
+                        exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "state", "scheme", "file", "sheet", "city", "country"]
                     )
                     amount_val, amt_col = get_val_by_keywords(clean_details, ["creditamount", "amount", "amt", "rs"])
                     if amount_val and not amount_val.startswith("₹"):
@@ -481,14 +494,17 @@ with tab1:
                     if amt_col:
                         used_cols.add(amt_col)
 
+                    # Account label dynamically adapts for Success sheet
+                    reg_acc_label = "भुगतान प्राप्त खाता (Paid A/C)" if success_sheet_flag else "पंजीकृत खाता संख्या"
+
                     priority_map = [
                         ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
                         ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
                         ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], ["transaction"], "info-item-green"),
-                        ("भुगतान तिथि (Creditted On)", ["credittedon", "creditedon", "paymentdate", "txndate"], [], "info-item-green"),
+                        ("भुगतान तिथि (Payment Date)", ["credittedon", "creditedon", "paymentdate", "txndate", "transactiondate", "date"], ["birth", "dob", "upload", "update"], "info-item-green"),
                         ("भुगतान प्राप्त खाता (Paid A/C)", ["paidtoaccount", "creditedaccount", "paidaccount"], [], "info-item-blue"),
-                        ("पंजीकृत खाता संख्या", ["account", "accno", "acno", "bankac"], ["paid", "credited"], "info-item-blue"),
-                        ("बैंक का नाम", ["bankname", "bank", "branch"], ["ifsc", "account", "acno"], "info-item-blue"),
+                        (reg_acc_label, ["account", "accno", "acno", "bankac"], ["paid", "credited"], "info-item-blue"),
+                        ("बैंक का नाम", ["banknameasperbankinn", "banknameasperbank", "bankname", "bank", "branch"], ["ifsc", "account", "acno", "favoring"], "info-item-blue"),
                         ("आईएफएससी कोड (IFSC)", ["ifsc"], [], "info-item-blue"),
                         ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
                         ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
@@ -508,7 +524,10 @@ with tab1:
                     for label, kws, excl, css_cls in priority_map:
                         val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                         if val and matched_col not in used_cols:
-                            if "भुगतान प्राप्त खाता" in label:
+                            # Clean date if it's the payment date field
+                            if "तिथि" in label:
+                                val = clean_date_str(val)
+                            if "भुगतान प्राप्त खाता" in label and not paid_acc_val:
                                 paid_acc_val = val
                             card_fields.append((label, val))
                             used_cols.add(matched_col)
@@ -571,7 +590,7 @@ with tab1:
                     with b_col2:
                         render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
-                    extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
+                    extra_details = {k: clean_date_str(v) for k, v in clean_details.items() if k not in used_cols}
                     extra_details["डेटा स्रोत फाइल"] = src_file
                     extra_details["शीट / श्रेणी"] = sheet_status
                     with st.expander("📋 अन्य सभी विवरण देखें (All Details)"):
