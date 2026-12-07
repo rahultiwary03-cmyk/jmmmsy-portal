@@ -36,7 +36,7 @@ st.markdown("""
 .stTabs [data-baseweb="tab-list"] { gap: 10px; background-color: #D1FAE5; padding: 6px; border-radius: 12px; }
 .stTabs [data-baseweb="tab"] { border-radius: 8px; font-weight: 700; color: #065F46; padding: 8px 16px; }
 .stTabs [aria-selected="true"] { background-color: #059669 !important; color: #FFFFFF !important; }
-.stButton > button[kind="primary"] {
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
     background: linear-gradient(90deg, #059669, #10B981) !important;
     color: white !important; border: none !important; border-radius: 10px !important;
     font-weight: 700 !important; padding: 0.65rem 1.2rem !important;
@@ -82,15 +82,23 @@ st.markdown("""
 }
 .ben-name-title { font-size: 0.78rem; color: #059669; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .ben-name-val { font-size: 1.35rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
-.amount-badge {
+
+.amount-badge-success {
     background: linear-gradient(135deg, #059669, #0D9488);
-    color: #FFFFFF;
-    padding: 8px 18px;
-    border-radius: 12px;
-    font-size: 1.2rem;
-    font-weight: 800;
+    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
     box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
 }
+.amount-badge-warn {
+    background: linear-gradient(135deg, #D97706, #F59E0B);
+    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
+    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+}
+.amount-badge-error {
+    background: linear-gradient(135deg, #DC2626, #EF4444);
+    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+}
+
 .info-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -211,7 +219,7 @@ def is_error_or_non_success_label(text):
     return any(tok in t for tok in bad_tokens)
 
 def detect_status(file_name, sheet_name, selected_cat):
-    """Sheet ka naam sabse important hai; file ke naam par sirf sheet name se depend karega."""
+    """Sheet ka naam sabse important hai."""
     s_low = str(sheet_name).strip().lower()
 
     if selected_cat != "Auto (File/Sheet ke naam se)":
@@ -219,7 +227,6 @@ def detect_status(file_name, sheet_name, selected_cat):
             return f"{sheet_name.strip()} (Non-Success Sheet)"
         return selected_cat
 
-    # Sheet name ko pehle check karein
     if is_error_or_non_success_label(s_low):
         if "discontinue" in s_low or "discountine" in s_low or "reject" in s_low:
             return f"Discontinued ({sheet_name.strip()})"
@@ -233,7 +240,6 @@ def detect_status(file_name, sheet_name, selected_cat):
     if "success" in s_low or "sucess" in s_low or "paid" in s_low:
         return "Success"
 
-    # Agar sheet name generic hai (jaise Sheet1), tabhi file name dekhein
     f_low = str(file_name).strip().lower()
     if s_low.startswith("sheet") and ("success" in f_low or "sucess" in f_low or "paid" in f_low):
         return "Success"
@@ -246,7 +252,6 @@ def is_from_success_sheet(sheet_status, clean_details):
     if is_error_or_non_success_label(s) or "non-success" in s:
         return False
     if s in ("success", "sucess", "paid") or s.startswith("success"):
-        # Agar sheet mein Credit_Status explicitly fail/reject dikha raha ho
         credit_s, _ = get_val_by_keywords(clean_details, ["creditstatus", "paymentstatus", "txnstatus"])
         if credit_s and any(w in credit_s.lower() for w in ("fail", "reject", "error", "unpaid")):
             return False
@@ -273,6 +278,18 @@ def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="
         return f"❌ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     else:
         return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
+
+def get_available_months():
+    try:
+        conn = get_conn()
+        cur = conn.cursor()
+        cur.execute("SELECT DISTINCT payment_month FROM upload_logs ORDER BY payment_month DESC;")
+        res = [r[0] for r in cur.fetchall() if r[0]]
+        cur.close()
+        conn.close()
+        return res
+    except Exception:
+        return []
 
 def get_db_size_mb():
     try:
@@ -339,171 +356,232 @@ tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजे�
 # TAB 1: SEARCH BENEFICIARY STATUS
 # ==========================================
 with tab1:
-    search_val = st.text_input(
-        "आधार संख्या / बैंक खाता संख्या / राशन कार्ड / स्कीम आईडी दर्ज करें:",
-        placeholder="आधार संख्या या बैंक खाता संख्या दर्ज करें..."
-    ).strip()
+    search_mode = st.radio(
+        "खोज का तरीका चुनें:",
+        ["🔢 नंबर से खोजें (आधार / खाता / स्कीम / राशन)", "👤 नाम + प्रखंड से खोजें (Name + Block)"],
+        horizontal=True
+    )
 
-    if st.button("🔍 स्थिति खोजें", type="primary", width="stretch"):
-        if not search_val:
-            st.warning("कृपया खोजने के लिए कोई नंबर दर्ज करें।")
+    avail_months = get_available_months()
+    month_options = ["सभी माह (All Months)"] + avail_months
+
+    with st.form("search_form", clear_on_submit=False):
+        if search_mode.startswith("🔢"):
+            c_in, c_mo = st.columns([2.2, 1])
+            search_val = c_in.text_input(
+                "आधार / बैंक खाता / राशन कार्ड / स्कीम आईडी दर्ज करें:",
+                placeholder="नंबर दर्ज करें और Enter दबाएं..."
+            ).strip()
+            selected_month = c_mo.selectbox("माह (Month):", month_options)
+            name_query, block_query = "", ""
         else:
-            try:
-                conn = get_conn()
-                cur = conn.cursor()
-                cur.execute("""
-                    SELECT payment_month, sheet_status, source_file, details
-                    FROM beneficiaries
-                    WHERE search_aadhaar = %s
-                       OR search_account = %s
-                       OR search_scheme = %s
-                       OR search_ration = %s
-                    ORDER BY id DESC
-                """, (search_val, search_val, search_val, search_val))
-                rows = cur.fetchall()
-                cur.close()
-                conn.close()
+            c_n, c_b, c_mo = st.columns([1.4, 1, 1])
+            name_query = c_n.text_input(
+                "लाभार्थी का नाम (Applicant Name):",
+                placeholder="उदाहरण: Sangita"
+            ).strip()
+            block_query = c_b.text_input(
+                "प्रखंड (Block - वैकल्पिक):",
+                placeholder="उदाहरण: PRATAPPUR"
+            ).strip()
+            selected_month = c_mo.selectbox("माह (Month):", month_options)
+            search_val = ""
 
-                if rows:
-                    st.success(f"🎉 कुल {len(rows)} रिकॉर्ड मिले:")
+        submitted = st.form_submit_button("🔍 स्थिति खोजें", type="primary", width="stretch")
 
-                    for idx, (month, sheet_status, src_file, details_dict) in enumerate(rows):
-                        clean_details = {
-                            k: str(v).strip() for k, v in (details_dict or {}).items()
-                            if v is not None and str(v).strip() not in ("", "nan", "None")
-                        }
-
-                        # Sheet-based status evaluation
-                        success_sheet_flag = is_from_success_sheet(sheet_status, clean_details)
-                        credit_status_val, _ = get_val_by_keywords(
-                            clean_details,
-                            ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
-                            exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
+    if submitted:
+        rows = []
+        if search_mode.startswith("🔢"):
+            cleaned_val = search_val.replace(" ", "").replace("-", "")
+            if not cleaned_val:
+                st.warning("कृपया खोजने के लिए कोई नंबर दर्ज करें।")
+            else:
+                try:
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    query = """
+                        SELECT payment_month, sheet_status, source_file, details
+                        FROM beneficiaries
+                        WHERE (
+                            search_aadhaar = %s
+                            OR search_account = %s
+                            OR search_scheme = %s
+                            OR search_ration = %s
                         )
+                    """
+                    params = [cleaned_val, cleaned_val, cleaned_val, cleaned_val]
+                    if selected_month != "सभी माह (All Months)":
+                        query += " AND payment_month = %s"
+                        params.append(selected_month)
+                    query += " ORDER BY id DESC LIMIT 50"
 
-                        # 1. Extract Highlight Fields (Name & Amount) accurately
-                        ben_name, name_col = get_val_by_keywords(
-                            clean_details,
-                            ["applicantname", "beneficiaryname", "benname", "name"],
-                            exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "scheme"]
-                        )
-                        amount_val, amt_col = get_val_by_keywords(clean_details, ["creditamount", "amount", "amt", "rs"])
-                        if amount_val and not amount_val.startswith("₹"):
-                            amount_val = f"₹{amount_val}"
+                    cur.execute(query, tuple(params))
+                    rows = cur.fetchall()
+                    cur.close()
+                    conn.close()
+                except Exception as e:
+                    st.error(f"त्रुटि: {e}")
+        else:
+            if len(name_query) < 3:
+                st.warning("कृपया नाम के कम से कम 3 अक्षर दर्ज करें।")
+            else:
+                try:
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    query = """
+                        SELECT payment_month, sheet_status, source_file, details
+                        FROM beneficiaries
+                        WHERE details::text ILIKE %s
+                    """
+                    params = [f"%{name_query}%"]
+                    if block_query:
+                        query += " AND details::text ILIKE %s"
+                        params.append(f"%{block_query}%")
+                    if selected_month != "सभी माह (All Months)":
+                        query += " AND payment_month = %s"
+                        params.append(selected_month)
+                    query += " ORDER BY id DESC LIMIT 25"
 
-                        used_cols = set()
-                        if name_col:
-                            used_cols.add(name_col)
-                        if amt_col:
-                            used_cols.add(amt_col)
+                    cur.execute(query, tuple(params))
+                    rows = cur.fetchall()
+                    cur.close()
+                    conn.close()
+                except Exception as e:
+                    st.error(f"त्रुटि: {e}")
 
-                        # 2. Categorized Colourful Grid Mapping
-                        priority_map = [
-                            ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
-                            ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
-                            ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], ["transaction"], "info-item-green"),
-                            ("भुगतान तिथि (Creditted On)", ["credittedon", "creditedon", "paymentdate", "txndate"], [], "info-item-green"),
-                            ("भुगतान प्राप्त खाता (Paid A/C)", ["paidtoaccount", "creditedaccount", "paidaccount"], [], "info-item-blue"),
-                            ("पंजीकृत खाता संख्या", ["account", "accno", "acno", "bankac"], ["paid", "credited"], "info-item-blue"),
-                            ("बैंक का नाम", ["bankname", "bank", "branch"], ["ifsc", "account", "acno"], "info-item-blue"),
-                            ("आईएफएससी कोड (IFSC)", ["ifsc"], [], "info-item-blue"),
-                            ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
-                            ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
-                            ("गाँव (Village)", ["village"], [], "info-item-purple"),
-                            ("शीट भुगतान कॉलम (Credit_Status)", ["creditstatus", "paymentstatus"], [], "info-item-amber"),
-                            ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"], [], "info-item-amber"),
-                        ]
+        if submitted and ((search_mode.startswith("🔢") and search_val) or (not search_mode.startswith("🔢") and len(name_query) >= 3)):
+            if rows:
+                st.success(f"🎉 कुल {len(rows)} रिकॉर्ड मिले:")
 
-                        card_fields = [("शीट / श्रेणी", str(sheet_status))]
-                        grid_items_html = (
-                            f'<div class="info-item-purple">'
-                            f'<div class="info-label">शीट / श्रेणी</div>'
-                            f'<div class="info-value">{html.escape(str(sheet_status))}</div>'
-                            f'</div>'
-                        )
-                        paid_acc_val = ""
-                        for label, kws, excl, css_cls in priority_map:
-                            val, matched_col = get_val_by_keywords(clean_details, kws, excl)
-                            if val and matched_col not in used_cols:
-                                if "भुगतान प्राप्त खाता" in label:
-                                    paid_acc_val = val
-                                card_fields.append((label, val))
-                                used_cols.add(matched_col)
-                                grid_items_html += (
-                                    f'<div class="{css_cls}">'
-                                    f'<div class="info-label">{html.escape(label)}</div>'
-                                    f'<div class="info-value">{html.escape(val)}</div>'
-                                    f'</div>'
-                                )
+                for idx, (month, sheet_status, src_file, details_dict) in enumerate(rows):
+                    clean_details = {
+                        k: str(v).strip() for k, v in (details_dict or {}).items()
+                        if v is not None and str(v).strip() not in ("", "nan", "None")
+                    }
 
-                        # Status Styling strictly by sheet status
-                        if success_sheet_flag:
-                            display_status = "Success"
-                            header_cls, sol_cls, status_icon = "card-header-success", "solution-box", "✅"
+                    success_sheet_flag = is_from_success_sheet(sheet_status, clean_details)
+                    credit_status_val, _ = get_val_by_keywords(
+                        clean_details,
+                        ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
+                        exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
+                    )
+
+                    ben_name, name_col = get_val_by_keywords(
+                        clean_details,
+                        ["applicantname", "beneficiaryname", "benname", "name"],
+                        exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "scheme"]
+                    )
+                    amount_val, amt_col = get_val_by_keywords(clean_details, ["creditamount", "amount", "amt", "rs"])
+                    if amount_val and not amount_val.startswith("₹"):
+                        amount_val = f"₹{amount_val}"
+
+                    used_cols = set()
+                    if name_col:
+                        used_cols.add(name_col)
+                    if amt_col:
+                        used_cols.add(amt_col)
+
+                    priority_map = [
+                        ("पिता / पति का नाम", ["father", "husband", "guardian"], [], "info-item-green"),
+                        ("आधार संख्या", ["aadhaar", "aadhar", "uid"], [], "info-item-green"),
+                        ("स्कीम / राशन आईडी", ["scheme", "ration", "regno", "application", "cpsms"], ["transaction"], "info-item-green"),
+                        ("भुगतान तिथि (Creditted On)", ["credittedon", "creditedon", "paymentdate", "txndate"], [], "info-item-green"),
+                        ("भुगतान प्राप्त खाता (Paid A/C)", ["paidtoaccount", "creditedaccount", "paidaccount"], [], "info-item-blue"),
+                        ("पंजीकृत खाता संख्या", ["account", "accno", "acno", "bankac"], ["paid", "credited"], "info-item-blue"),
+                        ("बैंक का नाम", ["bankname", "bank", "branch"], ["ifsc", "account", "acno"], "info-item-blue"),
+                        ("आईएफएससी कोड (IFSC)", ["ifsc"], [], "info-item-blue"),
+                        ("प्रखंड (Block)", ["block"], [], "info-item-purple"),
+                        ("पंचायत (Panchayat)", ["panchayat", "ulb", "ward"], [], "info-item-purple"),
+                        ("गाँव (Village)", ["village"], [], "info-item-purple"),
+                        ("शीट भुगतान कॉलम (Credit_Status)", ["creditstatus", "paymentstatus"], [], "info-item-amber"),
+                        ("कारण / टिप्पणी", ["reason", "remark", "error", "fail"], [], "info-item-amber"),
+                    ]
+
+                    card_fields = [("शीट / श्रेणी", str(sheet_status))]
+                    grid_items_html = (
+                        f'<div class="info-item-purple">'
+                        f'<div class="info-label">शीट / श्रेणी</div>'
+                        f'<div class="info-value">{html.escape(str(sheet_status))}</div>'
+                        f'</div>'
+                    )
+                    paid_acc_val = ""
+                    for label, kws, excl, css_cls in priority_map:
+                        val, matched_col = get_val_by_keywords(clean_details, kws, excl)
+                        if val and matched_col not in used_cols:
+                            if "भुगतान प्राप्त खाता" in label:
+                                paid_acc_val = val
+                            card_fields.append((label, val))
+                            used_cols.add(matched_col)
+                            grid_items_html += (
+                                f'<div class="{css_cls}">'
+                                f'<div class="info-label">{html.escape(label)}</div>'
+                                f'<div class="info-value">{html.escape(val)}</div>'
+                                f'</div>'
+                            )
+
+                    # Status & Amount Badge Styling strictly by sheet status
+                    if success_sheet_flag:
+                        display_status = "Success"
+                        header_cls, sol_cls, amt_cls, status_icon = "card-header-success", "solution-box", "amount-badge-success", "✅"
+                    else:
+                        display_status = str(sheet_status)
+                        s_low = str(sheet_status).lower()
+                        if "dbt" in s_low or "aadhaar" in s_low or "mismatch" in s_low or "pending" in s_low:
+                            header_cls, sol_cls, amt_cls, status_icon = "card-header-warn", "solution-box-warn", "amount-badge-warn", "⚠️"
                         else:
-                            display_status = str(sheet_status)
-                            s_low = str(sheet_status).lower()
-                            if "dbt" in s_low or "aadhaar" in s_low or "mismatch" in s_low or "pending" in s_low:
-                                header_cls, sol_cls, status_icon = "card-header-warn", "solution-box-warn", "⚠️"
-                            else:
-                                header_cls, sol_cls, status_icon = "card-header-error", "solution-box-error", "❌"
+                            header_cls, sol_cls, amt_cls, status_icon = "card-header-error", "solution-box-error", "amount-badge-error", "❌"
 
-                        reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
-                        solution_text = get_solution_text(
-                            success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
+                    reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
+                    solution_text = get_solution_text(
+                        success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
+                    )
+
+                    card_html = (
+                        f'<div class="result-card">'
+                        f'<div class="{header_cls}">'
+                        f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
+                        f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div>'
+                        f'</div>'
+                        f'<div class="ben-strip">'
+                        f'<div>'
+                        f'<div class="ben-name-title">👤 लाभार्थी का नाम</div>'
+                        f'<div class="ben-name-val">{html.escape(ben_name or "विवरण नीचे देखें")}</div>'
+                        f'</div>'
+                        f'<div class="{amt_cls}">{html.escape(amount_val or "₹2,500")}</div>'
+                        f'</div>'
+                        f'<div class="info-grid">{grid_items_html}</div>'
+                        f'<div class="{sol_cls}">💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}</div>'
+                        f'</div>'
+                    )
+                    st.markdown(card_html, unsafe_allow_html=True)
+
+                    # Action Buttons Row (WhatsApp + Print Receipt)
+                    b_col1, b_col2 = st.columns(2)
+                    with b_col1:
+                        wa_msg = (
+                            f"🌿 JMMMSY भुगतान विवरण ({month})\n"
+                            f"लाभार्थी: {ben_name or 'N/A'}\n"
+                            f"स्थिति: {display_status}\n"
+                            f"राशि: {amount_val or '₹2,500'}\n"
+                            f"सुझाव: {solution_text}"
                         )
+                        wa_url = f"https://wa.me/?text={urllib.parse.quote(wa_msg)}"
+                        st.link_button("📲 व्हाट्सएप पर विवरण भेजें", wa_url, width="stretch")
 
-                        # Render VIP Card
-                        card_html = (
-                            f'<div class="result-card">'
-                            f'<div class="{header_cls}">'
-                            f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
-                            f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div>'
-                            f'</div>'
-                            f'<div class="ben-strip">'
-                            f'<div>'
-                            f'<div class="ben-name-title">👤 लाभार्थी का नाम</div>'
-                            f'<div class="ben-name-val">{html.escape(ben_name or "विवरण नीचे देखें")}</div>'
-                            f'</div>'
-                            f'<div class="amount-badge">{html.escape(amount_val or "₹2,500")}</div>'
-                            f'</div>'
-                            f'<div class="info-grid">{grid_items_html}</div>'
-                            f'<div class="{sol_cls}">💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}</div>'
-                            f'</div>'
+                    with b_col2:
+                        render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
+
+                    extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
+                    extra_details["डेटा स्रोत फाइल"] = src_file
+                    extra_details["शीट / श्रेणी"] = sheet_status
+                    with st.expander("📋 अन्य सभी विवरण देखें (All Details)"):
+                        st.dataframe(
+                            pd.DataFrame(list(extra_details.items()), columns=["विवरण (Field)", "मान (Value)"]),
+                            width="stretch",
+                            hide_index=True
                         )
-                        st.markdown(card_html, unsafe_allow_html=True)
-
-                        # Action Buttons Row (WhatsApp + Print Receipt)
-                        b_col1, b_col2 = st.columns(2)
-                        with b_col1:
-                            wa_msg = (
-                                f"🌿 JMMMSY भुगतान विवरण ({month})\n"
-                                f"लाभार्थी: {ben_name or 'N/A'}\n"
-                                f"स्थिति: {display_status}\n"
-                                f"राशि: {amount_val or '₹2,500'}\n"
-                                f"खोज नंबर: {search_val}\n"
-                                f"सुझाव: {solution_text}"
-                            )
-                            wa_url = f"https://wa.me/?text={urllib.parse.quote(wa_msg)}"
-                            st.link_button("📲 व्हाट्सएप पर विवरण भेजें", wa_url, width="stretch")
-
-                        with b_col2:
-                            render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
-
-                        # Remaining extra columns in a clean expander
-                        extra_details = {k: v for k, v in clean_details.items() if k not in used_cols}
-                        extra_details["डेटा स्रोत फाइल"] = src_file
-                        extra_details["शीट / श्रेणी"] = sheet_status
-                        with st.expander("📋 अन्य सभी विवरण देखें (All Details)"):
-                            st.dataframe(
-                                pd.DataFrame(list(extra_details.items()), columns=["विवरण (Field)", "मान (Value)"]),
-                                width="stretch",
-                                hide_index=True
-                            )
-                else:
-                    st.warning("कोई रिकॉर्ड नहीं मिला। कृपया नंबर सही से जांचें।")
-            except Exception as e:
-                st.error(f"त्रुटि: {e}")
+            else:
+                st.warning("कोई रिकॉर्ड नहीं मिला। कृपया नंबर या नाम सही से जांचें।")
 
 # ==========================================
 # TAB 2: ADMIN MONTHLY EXCEL UPLOAD
@@ -517,7 +595,7 @@ with tab2:
         db_size = get_db_size_mb()
         st.markdown(
             f'<div class="metric-box">'
-            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier) &nbsp;|&nbsp; '
+            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
             f'<b>💡 नियम:</b> प्रत्येक <b>Sheet</b> के नाम के अनुसार अलग-अलग स्थिति/त्रुटि तय होती है।'
             f'</div>',
             unsafe_allow_html=True
