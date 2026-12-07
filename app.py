@@ -269,6 +269,52 @@ def is_from_success_sheet(sheet_status, clean_details):
         return True
     return False
 
+def filter_success_priority(rows, is_number_search):
+    """
+    Agar kisi beneficiary ka kisi mahine mein Success record mil jaye,
+    to usi mahine ka uska Mismatch / Error record hide kar dega.
+    """
+    parsed = []
+    success_keys = set()
+
+    for row in rows:
+        month, sheet_status, src_file, s_aad, s_acc, s_sch, details_dict = row
+        clean_details = {
+            k: str(v).strip() for k, v in (details_dict or {}).items()
+            if v is not None and str(v).strip() not in ("", "nan", "None")
+        }
+        is_succ = is_from_success_sheet(sheet_status, clean_details)
+
+        if is_number_search:
+            # Number search mein sabhi rows ek hi beneficiary ki hoti hain
+            group_key = (str(month).strip().lower(), "SINGLE_USER")
+        else:
+            # Name search mein alag-alag beneficiaries ko distinguish karein
+            ben_id = (s_aad or s_acc or s_sch or "").strip().lower()
+            if not ben_id:
+                b_name, _ = get_val_by_keywords(
+                    clean_details,
+                    ["fullnameinenglish2", "fullnameinenglish", "favoringasperbank1", "applicantname", "beneficiaryname", "name"],
+                    exclude=["bank", "branch", "father", "husband", "block", "panchayat", "village", "district", "state", "scheme"]
+                )
+                ben_id = (b_name or "unknown").strip().lower()
+            group_key = (str(month).strip().lower(), ben_id)
+
+        if is_succ:
+            success_keys.add(group_key)
+
+        parsed.append((month, sheet_status, src_file, clean_details, is_succ, group_key))
+
+    # Agar us month + beneficiary ke liye Success mila hai, to non-success ko skip karein
+    filtered = []
+    for item in parsed:
+        month, sheet_status, src_file, clean_details, is_succ, group_key = item
+        if not is_succ and group_key in success_keys:
+            continue
+        filtered.append((month, sheet_status, src_file, clean_details, is_succ))
+
+    return filtered
+
 def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="", paid_acc=""):
     if is_success_sheet:
         acc_note = f" (खाता संख्या: {paid_acc})" if paid_acc else ""
@@ -402,8 +448,10 @@ with tab1:
         submitted = st.form_submit_button("🔍 स्थिति खोजें", type="primary", width="stretch")
 
     if submitted:
-        rows = []
-        if search_mode.startswith("🔢"):
+        raw_rows = []
+        is_num_search = search_mode.startswith("🔢")
+
+        if is_num_search:
             cleaned_val = search_val.replace(" ", "").replace("-", "")
             if not cleaned_val:
                 st.warning("कृपया खोजने के लिए कोई नंबर दर्ज करें।")
@@ -412,7 +460,8 @@ with tab1:
                     conn = get_conn()
                     cur = conn.cursor()
                     query = """
-                        SELECT payment_month, sheet_status, source_file, details
+                        SELECT payment_month, sheet_status, source_file,
+                               search_aadhaar, search_account, search_scheme, details
                         FROM beneficiaries
                         WHERE (
                             search_aadhaar = %s
@@ -428,7 +477,7 @@ with tab1:
                     query += " ORDER BY id DESC LIMIT 50"
 
                     cur.execute(query, tuple(params))
-                    rows = cur.fetchall()
+                    raw_rows = cur.fetchall()
                     cur.close()
                     conn.close()
                 except Exception as e:
@@ -441,7 +490,8 @@ with tab1:
                     conn = get_conn()
                     cur = conn.cursor()
                     query = """
-                        SELECT payment_month, sheet_status, source_file, details
+                        SELECT payment_month, sheet_status, source_file,
+                               search_aadhaar, search_account, search_scheme, details
                         FROM beneficiaries
                         WHERE details::text ILIKE %s
                     """
@@ -455,30 +505,25 @@ with tab1:
                     query += " ORDER BY id DESC LIMIT 25"
 
                     cur.execute(query, tuple(params))
-                    rows = cur.fetchall()
+                    raw_rows = cur.fetchall()
                     cur.close()
                     conn.close()
                 except Exception as e:
                     st.error(f"त्रुटि: {e}")
 
-        if submitted and ((search_mode.startswith("🔢") and search_val) or (not search_mode.startswith("🔢") and len(name_query) >= 3)):
-            if rows:
-                st.success(f"🎉 कुल {len(rows)} रिकॉर्ड मिले:")
+        if submitted and ((is_num_search and search_val) or (not is_num_search and len(name_query) >= 3)):
+            filtered_rows = filter_success_priority(raw_rows, is_num_search)
 
-                for idx, (month, sheet_status, src_file, details_dict) in enumerate(rows):
-                    clean_details = {
-                        k: str(v).strip() for k, v in (details_dict or {}).items()
-                        if v is not None and str(v).strip() not in ("", "nan", "None")
-                    }
+            if filtered_rows:
+                st.success(f"🎉 कुल {len(filtered_rows)} रिकॉर्ड मिले:")
 
-                    success_sheet_flag = is_from_success_sheet(sheet_status, clean_details)
+                for idx, (month, sheet_status, src_file, clean_details, success_sheet_flag) in enumerate(filtered_rows):
                     credit_status_val, _ = get_val_by_keywords(
                         clean_details,
                         ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
                         exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
                     )
 
-                    # 1. Beneficiary Name Fix (FullNameinEnglish2 / FavoringAsPerBank1 / ApplicantName; exclude StateName!)
                     ben_name, name_col = get_val_by_keywords(
                         clean_details,
                         ["fullnameinenglish2", "fullnameinenglish", "favoringasperbank1", "favoringasperbank", "applicantname", "beneficiaryname", "benname", "fullname", "favoring", "name"],
@@ -494,7 +539,6 @@ with tab1:
                     if amt_col:
                         used_cols.add(amt_col)
 
-                    # Account label dynamically adapts for Success sheet
                     reg_acc_label = "भुगतान प्राप्त खाता (Paid A/C)" if success_sheet_flag else "पंजीकृत खाता संख्या"
 
                     priority_map = [
@@ -524,7 +568,6 @@ with tab1:
                     for label, kws, excl, css_cls in priority_map:
                         val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                         if val and matched_col not in used_cols:
-                            # Clean date if it's the payment date field
                             if "तिथि" in label:
                                 val = clean_date_str(val)
                             if "भुगतान प्राप्त खाता" in label and not paid_acc_val:
@@ -538,7 +581,6 @@ with tab1:
                                 f'</div>'
                             )
 
-                    # Status & Amount Badge Styling strictly by sheet status
                     if success_sheet_flag:
                         display_status = "Success"
                         header_cls, sol_cls, amt_cls, status_icon = "card-header-success", "solution-box", "amount-badge-success", "✅"
@@ -574,7 +616,6 @@ with tab1:
                     )
                     st.markdown(card_html, unsafe_allow_html=True)
 
-                    # Action Buttons Row (WhatsApp + Print Receipt)
                     b_col1, b_col2 = st.columns(2)
                     with b_col1:
                         wa_msg = (
@@ -615,7 +656,7 @@ with tab2:
         st.markdown(
             f'<div class="metric-box">'
             f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
-            f'<b>💡 नियम:</b> प्रत्येक <b>Sheet</b> के नाम के अनुसार अलग-अलग स्थिति/त्रुटि तय होती है।'
+            f'<b>💡 नियम:</b> यदि किसी माह में <b>Success</b> रिकॉर्ड मिल जाए, तो उसी माह का Mismatch कार्ड अपने आप छिप जाएगा।'
             f'</div>',
             unsafe_allow_html=True
         )
