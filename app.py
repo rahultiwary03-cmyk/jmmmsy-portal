@@ -9,132 +9,288 @@ import gc
 import html
 from datetime import datetime
 
-# --- PAGE CONFIG ---
+# --- FULL PAGE WIDE CONFIG ---
 st.set_page_config(
-    page_title="JMMMSY Payment Status Portal",
+    page_title="JMMMSY Payment Status Portal | चतरा",
     page_icon="🌿",
-    layout="centered"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
-# --- CUSTOM GREEN & COLOURFUL THEME CSS ---
+# --- HIGH-TECH, COLOURFUL & ANIMATED CSS ---
 st.markdown("""
 <style>
-.stApp {
-    background: linear-gradient(180deg, #ECFDF5 0%, #F0FDF4 50%, #FFFFFF 100%);
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
+@keyframes pulseDot {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.8); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+@keyframes floatIcon {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stApp {
+    background: radial-gradient(circle at top left, #DCFCE7 0%, #F0FDF4 35%, #EFF6FF 70%, #FFFFFF 100%);
+}
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 2.5rem !important;
+    max-width: 1200px !important;
+}
+
+/* ANIMATED HIGH-TECH HERO BANNER */
 .hero-banner {
-    background: linear-gradient(135deg, #065F46 0%, #059669 50%, #10B981 100%);
-    padding: 24px 20px;
-    border-radius: 18px;
+    background: linear-gradient(-45deg, #064E3B, #059669, #0D9488, #0284C7);
+    background-size: 300% 300%;
+    animation: gradientBG 10s ease infinite;
+    padding: 28px 26px;
+    border-radius: 22px;
     color: white;
     text-align: center;
-    box-shadow: 0 10px 25px rgba(5, 150, 105, 0.28);
-    margin-bottom: 22px;
+    box-shadow: 0 14px 34px rgba(5, 150, 105, 0.28);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.25);
 }
-.hero-banner h1 { color: #FFFFFF !important; font-size: 1.65rem; margin: 0; font-weight: 800; }
-.hero-banner p { color: #D1FAE5 !important; font-size: 0.98rem; margin-top: 6px; margin-bottom: 0; }
-.stTabs [data-baseweb="tab-list"] { gap: 10px; background-color: #D1FAE5; padding: 6px; border-radius: 12px; }
-.stTabs [data-baseweb="tab"] { border-radius: 8px; font-weight: 700; color: #065F46; padding: 8px 16px; }
-.stTabs [aria-selected="true"] { background-color: #059669 !important; color: #FFFFFF !important; }
-.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
-    background: linear-gradient(90deg, #059669, #10B981) !important;
-    color: white !important; border: none !important; border-radius: 10px !important;
-    font-weight: 700 !important; padding: 0.65rem 1.2rem !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+.live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 5px 14px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    margin-bottom: 10px;
 }
-.metric-box { background: #FFFFFF; border-left: 5px solid #10B981; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
+.live-dot {
+    width: 9px;
+    height: 9px;
+    background-color: #4ADE80;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulseDot 1.8s infinite;
+}
+.hero-banner h1 {
+    color: #FFFFFF !important;
+    font-size: 2rem;
+    margin: 4px 0 6px 0;
+    font-weight: 900;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.18);
+}
+.hero-banner p {
+    color: #E0F2FE !important;
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* LIVE KPI STATS STRIP */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.kpi-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    border: 1px solid #D1FAE5;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.14);
+}
+.kpi-icon {
+    font-size: 1.8rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    animation: floatIcon 3s ease-in-out infinite;
+}
+.kpi-icon-green { background: #DCFCE7; }
+.kpi-icon-blue { background: #DBEAFE; }
+.kpi-icon-purple { background: #F3E8FF; }
+.kpi-label { font-size: 0.78rem; color: #64748B; font-weight: 700; text-transform: uppercase; }
+.kpi-val { font-size: 1.25rem; color: #0F172A; font-weight: 900; }
+
+/* TABS & SEARCH BUTTON */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+    background: rgba(209, 250, 229, 0.85);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid #A7F3D0;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 10px;
+    font-weight: 800;
+    color: #065F46;
+    padding: 10px 22px;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(90deg, #059669, #0D9488) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+/* FIX PRIMARY & FORM SUBMIT BUTTON TO HIGH-TECH GREEN */
+[data-testid="stFormSubmitButton"] button,
+.stButton > button[kind="primary"] {
+    background: linear-gradient(90deg, #059669, #10B981, #0D9488) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    font-size: 1.02rem !important;
+    padding: 0.7rem 1.4rem !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38) !important;
+    transition: all 0.2s ease !important;
+}
+[data-testid="stFormSubmitButton"] button:hover,
+.stButton > button[kind="primary"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.5) !important;
+}
+
+.metric-box {
+    background: #FFFFFF;
+    border-left: 5px solid #10B981;
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    margin-bottom: 14px;
+}
 
 /* VIP COLOURFUL RESULT CARD */
 .result-card {
-    background: #FFFFFF;
-    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 12px 30px rgba(6, 95, 70, 0.14);
+    box-shadow: 0 14px 35px rgba(6, 95, 70, 0.14);
     border: 1px solid #A7F3D0;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.4s ease-out;
 }
 .card-header-success {
-    background: linear-gradient(90deg, #047857, #10B981);
-    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, #047857, #10B981, #0D9488);
+    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 .card-header-warn {
-    background: linear-gradient(90deg, #D97706, #F59E0B);
-    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 .card-header-error {
-    background: linear-gradient(90deg, #DC2626, #EF4444);
-    color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, #B91C1C, #EF4444);
+    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 .status-pill {
     background: rgba(255,255,255,0.22);
-    border: 1px solid rgba(255,255,255,0.55);
-    padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: 0.88rem;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.6);
+    padding: 6px 16px; border-radius: 25px; font-weight: 800; font-size: 0.92rem;
 }
 .ben-strip {
-    background: linear-gradient(90deg, #ECFDF5, #EFF6FF);
-    padding: 16px 20px;
+    background: linear-gradient(90deg, #ECFDF5, #EFF6FF, #FAF5FF);
+    padding: 18px 22px;
     border-bottom: 1px dashed #CBD5E1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
-.ben-name-title { font-size: 0.78rem; color: #059669; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-.ben-name-val { font-size: 1.35rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
+.ben-name-title { font-size: 0.8rem; color: #059669; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
+.ben-name-val { font-size: 1.5rem; color: #0F172A; font-weight: 900; margin-top: 2px; }
 
 .amount-badge-success {
     background: linear-gradient(135deg, #059669, #0D9488);
-    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
-    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
+    box-shadow: 0 6px 14px rgba(5, 150, 105, 0.3);
 }
 .amount-badge-warn {
     background: linear-gradient(135deg, #D97706, #F59E0B);
-    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
-    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
+    box-shadow: 0 6px 14px rgba(217, 119, 6, 0.3);
 }
 .amount-badge-error {
     background: linear-gradient(135deg, #DC2626, #EF4444);
-    color: #FFFFFF; padding: 8px 18px; border-radius: 12px; font-size: 1.2rem; font-weight: 800;
-    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
+    box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3);
 }
 
 .info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-    padding: 18px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    padding: 20px 22px;
 }
 .info-item-green {
-    background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A;
-    border-radius: 10px; padding: 10px 14px;
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 5px solid #16A34A;
+    border-radius: 12px; padding: 12px 15px; transition: transform 0.15s ease;
 }
 .info-item-blue {
-    background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB;
-    border-radius: 10px; padding: 10px 14px;
+    background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 5px solid #2563EB;
+    border-radius: 12px; padding: 12px 15px; transition: transform 0.15s ease;
 }
 .info-item-purple {
-    background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 4px solid #9333EA;
-    border-radius: 10px; padding: 10px 14px;
+    background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 5px solid #9333EA;
+    border-radius: 12px; padding: 12px 15px; transition: transform 0.15s ease;
 }
 .info-item-amber {
-    background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
-    border-radius: 10px; padding: 10px 14px;
+    background: #FFFBEB; border: 1px solid #FDE68A; border-left: 5px solid #D97706;
+    border-radius: 12px; padding: 12px 15px; transition: transform 0.15s ease;
 }
-.info-label { font-size: 0.76rem; color: #475569; font-weight: 700; margin-bottom: 3px; }
-.info-value { font-size: 0.98rem; color: #0F172A; font-weight: 800; word-break: break-word; }
+.info-item-green:hover, .info-item-blue:hover, .info-item-purple:hover, .info-item-amber:hover {
+    transform: translateY(-2px);
+}
+.info-label { font-size: 0.78rem; color: #475569; font-weight: 700; margin-bottom: 4px; }
+.info-value { font-size: 1.02rem; color: #0F172A; font-weight: 800; word-break: break-word; }
 
 .solution-box {
-    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-    background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.93rem; font-weight: 600;
+    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
+    background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.96rem; font-weight: 700;
 }
 .solution-box-warn {
-    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.93rem; font-weight: 600;
+    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
+    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.96rem; font-weight: 700;
 }
 .solution-box-error {
-    margin: 0 20px 18px 20px; padding: 13px 16px; border-radius: 12px;
-    background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.93rem; font-weight: 600;
+    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
+    background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.96rem; font-weight: 700;
+}
+.footer-bar {
+    text-align: center;
+    margin-top: 32px;
+    padding: 14px;
+    border-top: 1px dashed #CBD5E1;
+    color: #64748B;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -195,13 +351,10 @@ def clean_col_name(col):
     return str(col).strip().lower().replace(" ", "").replace("_", "").replace("/", "").replace("-", "")
 
 def clean_date_str(val):
-    """Date ke peeche se faltu 00:00:00 hatane ke liye."""
     if not val:
         return val
     s = str(val).strip()
-    if s.endswith(" 00:00:00"):
-        return s[:-9].strip()
-    if s.endswith("T00:00:00"):
+    if s.endswith(" 00:00:00") or s.endswith("T00:00:00"):
         return s[:-9].strip()
     return s
 
@@ -230,9 +383,7 @@ def is_error_or_non_success_label(text):
     return any(tok in t for tok in bad_tokens)
 
 def detect_status(file_name, sheet_name, selected_cat):
-    """Sheet ka naam sabse important hai."""
     s_low = str(sheet_name).strip().lower()
-
     if selected_cat != "Auto (File/Sheet ke naam se)":
         if selected_cat == "Success" and is_error_or_non_success_label(s_low):
             return f"{sheet_name.strip()} (Non-Success Sheet)"
@@ -258,7 +409,6 @@ def detect_status(file_name, sheet_name, selected_cat):
     return sheet_name.strip()
 
 def is_from_success_sheet(sheet_status, clean_details):
-    """Sirf wahi record Success hai jo Success sheet se aaya ho aur usme error/fail na ho."""
     s = str(sheet_status).lower().strip()
     if is_error_or_non_success_label(s) or "non-success" in s:
         return False
@@ -270,10 +420,6 @@ def is_from_success_sheet(sheet_status, clean_details):
     return False
 
 def filter_success_priority(rows, is_number_search):
-    """
-    Agar kisi beneficiary ka kisi mahine mein Success record mil jaye,
-    to usi mahine ka uska Mismatch / Error record hide kar dega.
-    """
     parsed = []
     success_keys = set()
 
@@ -286,10 +432,8 @@ def filter_success_priority(rows, is_number_search):
         is_succ = is_from_success_sheet(sheet_status, clean_details)
 
         if is_number_search:
-            # Number search mein sabhi rows ek hi beneficiary ki hoti hain
             group_key = (str(month).strip().lower(), "SINGLE_USER")
         else:
-            # Name search mein alag-alag beneficiaries ko distinguish karein
             ben_id = (s_aad or s_acc or s_sch or "").strip().lower()
             if not ben_id:
                 b_name, _ = get_val_by_keywords(
@@ -305,7 +449,6 @@ def filter_success_priority(rows, is_number_search):
 
         parsed.append((month, sheet_status, src_file, clean_details, is_succ, group_key))
 
-    # Agar us month + beneficiary ke liye Success mila hai, to non-success ko skip karein
     filtered = []
     for item in parsed:
         month, sheet_status, src_file, clean_details, is_succ, group_key = item
@@ -337,17 +480,20 @@ def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="
     else:
         return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
 
-def get_available_months():
+@st.cache_data(ttl=120)
+def get_portal_stats():
     try:
         conn = get_conn()
         cur = conn.cursor()
+        cur.execute("SELECT COALESCE(SUM(total_records), 0), COUNT(DISTINCT payment_month) FROM upload_logs;")
+        tot_rec, tot_months = cur.fetchone()
         cur.execute("SELECT DISTINCT payment_month FROM upload_logs ORDER BY payment_month DESC;")
-        res = [r[0] for r in cur.fetchall() if r[0]]
+        months_list = [r[0] for r in cur.fetchall() if r[0]]
         cur.close()
         conn.close()
-        return res
+        return int(tot_rec or 0), int(tot_months or 0), months_list
     except Exception:
-        return []
+        return 0, 0, []
 
 def get_db_size_mb():
     try:
@@ -386,7 +532,7 @@ def render_print_button(month, status, ben_name, amount, fields_list, solution_t
     )
     safe_json = json.dumps(receipt_html)
     components.html(f"""
-<button onclick="printReceipt()" style="width:100%;background:#FFFFFF;color:#065F46;border:2px solid #059669;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:sans-serif;">🖨️ पावती रसीद प्रिंट करें</button>
+<button onclick="printReceipt()" style="width:100%;background:linear-gradient(90deg,#FFFFFF,#F0FDF4);color:#065F46;border:2px solid #059669;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;cursor:pointer;font-family:sans-serif;box-shadow:0 3px 8px rgba(5,150,105,0.12);">🖨️ पावती रसीद प्रिंट करें</button>
 <script>
 function printReceipt() {{
     var htmlContent = {safe_json};
@@ -397,14 +543,26 @@ function printReceipt() {{
     setTimeout(function() {{ w.print(); }}, 300);
 }}
 </script>
-""", height=46)
+""", height=48)
 
-# --- HEADER BANNER ---
+# --- ANIMATED HERO HEADER ---
 st.markdown(
     '<div class="hero-banner">'
+    '<div class="live-pill"><span class="live-dot"></span> LIVE CLOUD PORTAL • जिला सामाजिक सुरक्षा कोषांग, चतरा</div>'
     '<h1>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h1>'
-    '<p>मासिक भुगतान स्थिति एवं स्थायी (Permanent) खोज पोर्टल</p>'
+    '<p>⚡ हाई-स्पीड मासिक भुगतान स्थिति एवं स्थायी (Permanent) खोज पोर्टल</p>'
     '</div>',
+    unsafe_allow_html=True
+)
+
+# --- LIVE KPI DASHBOARD STRIP ---
+tot_records, tot_months, avail_months = get_portal_stats()
+st.markdown(
+    f'<div class="kpi-grid">'
+    f'<div class="kpi-card"><div class="kpi-icon kpi-icon-green">📊</div><div><div class="kpi-label">कुल अपलोड रिकॉर्ड</div><div class="kpi-val">{tot_records:,}</div></div></div>'
+    f'<div class="kpi-card"><div class="kpi-icon kpi-icon-blue">📅</div><div><div class="kpi-label">उपलब्ध भुगतान माह</div><div class="kpi-val">{tot_months} माह</div></div></div>'
+    f'<div class="kpi-card"><div class="kpi-icon kpi-icon-purple">☁️</div><div><div class="kpi-label">क्लाउड डेटाबेस स्टेटस</div><div class="kpi-val">Online ⚡</div></div></div>'
+    f'</div>',
     unsafe_allow_html=True
 )
 
@@ -415,17 +573,16 @@ tab1, tab2 = st.tabs(["🔍 भुगतान स्थिति खोजे�
 # ==========================================
 with tab1:
     search_mode = st.radio(
-        "खोज का तरीका चुनें:",
+        "🎯 खोज का तरीका चुनें:",
         ["🔢 नंबर से खोजें (आधार / खाता / स्कीम / राशन)", "👤 नाम + प्रखंड से खोजें (Name + Block)"],
         horizontal=True
     )
 
-    avail_months = get_available_months()
     month_options = ["सभी माह (All Months)"] + avail_months
 
     with st.form("search_form", clear_on_submit=False):
         if search_mode.startswith("🔢"):
-            c_in, c_mo = st.columns([2.2, 1])
+            c_in, c_mo = st.columns([2.5, 1])
             search_val = c_in.text_input(
                 "आधार / बैंक खाता / राशन कार्ड / स्कीम आईडी दर्ज करें:",
                 placeholder="नंबर दर्ज करें और Enter दबाएं..."
@@ -433,10 +590,10 @@ with tab1:
             selected_month = c_mo.selectbox("माह (Month):", month_options)
             name_query, block_query = "", ""
         else:
-            c_n, c_b, c_mo = st.columns([1.4, 1, 1])
+            c_n, c_b, c_mo = st.columns([1.5, 1, 1])
             name_query = c_n.text_input(
                 "लाभार्थी का नाम (Applicant Name):",
-                placeholder="उदाहरण: Puja Kumari"
+                placeholder="उदाहरण: Saira Khatoon"
             ).strip()
             block_query = c_b.text_input(
                 "प्रखंड (Block - वैकल्पिक):",
@@ -445,7 +602,7 @@ with tab1:
             selected_month = c_mo.selectbox("माह (Month):", month_options)
             search_val = ""
 
-        submitted = st.form_submit_button("🔍 स्थिति खोजें", type="primary", width="stretch")
+        submitted = st.form_submit_button("🚀 स्थिति खोजें (Search Status)", type="primary", width="stretch")
 
     if submitted:
         raw_rows = []
@@ -454,62 +611,64 @@ with tab1:
         if is_num_search:
             cleaned_val = search_val.replace(" ", "").replace("-", "")
             if not cleaned_val:
-                st.warning("कृपया खोजने के लिए कोई नंबर दर्ज करें।")
+                st.warning("⚠️ कृपया खोजने के लिए कोई नंबर दर्ज करें।")
             else:
-                try:
-                    conn = get_conn()
-                    cur = conn.cursor()
-                    query = """
-                        SELECT payment_month, sheet_status, source_file,
-                               search_aadhaar, search_account, search_scheme, details
-                        FROM beneficiaries
-                        WHERE (
-                            search_aadhaar = %s
-                            OR search_account = %s
-                            OR search_scheme = %s
-                            OR search_ration = %s
-                        )
-                    """
-                    params = [cleaned_val, cleaned_val, cleaned_val, cleaned_val]
-                    if selected_month != "सभी माह (All Months)":
-                        query += " AND payment_month = %s"
-                        params.append(selected_month)
-                    query += " ORDER BY id DESC LIMIT 50"
+                with st.spinner("⚡ क्लाउड डेटाबेस में खोज जारी है..."):
+                    try:
+                        conn = get_conn()
+                        cur = conn.cursor()
+                        query = """
+                            SELECT payment_month, sheet_status, source_file,
+                                   search_aadhaar, search_account, search_scheme, details
+                            FROM beneficiaries
+                            WHERE (
+                                search_aadhaar = %s
+                                OR search_account = %s
+                                OR search_scheme = %s
+                                OR search_ration = %s
+                            )
+                        """
+                        params = [cleaned_val, cleaned_val, cleaned_val, cleaned_val]
+                        if selected_month != "सभी माह (All Months)":
+                            query += " AND payment_month = %s"
+                            params.append(selected_month)
+                        query += " ORDER BY id DESC LIMIT 50"
 
-                    cur.execute(query, tuple(params))
-                    raw_rows = cur.fetchall()
-                    cur.close()
-                    conn.close()
-                except Exception as e:
-                    st.error(f"त्रुटि: {e}")
+                        cur.execute(query, tuple(params))
+                        raw_rows = cur.fetchall()
+                        cur.close()
+                        conn.close()
+                    except Exception as e:
+                        st.error(f"त्रुटि: {e}")
         else:
             if len(name_query) < 3:
-                st.warning("कृपया नाम के कम से कम 3 अक्षर दर्ज करें।")
+                st.warning("⚠️ कृपया नाम के कम से कम 3 अक्षर दर्ज करें।")
             else:
-                try:
-                    conn = get_conn()
-                    cur = conn.cursor()
-                    query = """
-                        SELECT payment_month, sheet_status, source_file,
-                               search_aadhaar, search_account, search_scheme, details
-                        FROM beneficiaries
-                        WHERE details::text ILIKE %s
-                    """
-                    params = [f"%{name_query}%"]
-                    if block_query:
-                        query += " AND details::text ILIKE %s"
-                        params.append(f"%{block_query}%")
-                    if selected_month != "सभी माह (All Months)":
-                        query += " AND payment_month = %s"
-                        params.append(selected_month)
-                    query += " ORDER BY id DESC LIMIT 25"
+                with st.spinner("⚡ नाम और प्रखंड के आधार पर खोज जारी है..."):
+                    try:
+                        conn = get_conn()
+                        cur = conn.cursor()
+                        query = """
+                            SELECT payment_month, sheet_status, source_file,
+                                   search_aadhaar, search_account, search_scheme, details
+                            FROM beneficiaries
+                            WHERE details::text ILIKE %s
+                        """
+                        params = [f"%{name_query}%"]
+                        if block_query:
+                            query += " AND details::text ILIKE %s"
+                            params.append(f"%{block_query}%")
+                        if selected_month != "सभी माह (All Months)":
+                            query += " AND payment_month = %s"
+                            params.append(selected_month)
+                        query += " ORDER BY id DESC LIMIT 25"
 
-                    cur.execute(query, tuple(params))
-                    raw_rows = cur.fetchall()
-                    cur.close()
-                    conn.close()
-                except Exception as e:
-                    st.error(f"त्रुटि: {e}")
+                        cur.execute(query, tuple(params))
+                        raw_rows = cur.fetchall()
+                        cur.close()
+                        conn.close()
+                    except Exception as e:
+                        st.error(f"त्रुटि: {e}")
 
         if submitted and ((is_num_search and search_val) or (not is_num_search and len(name_query) >= 3)):
             filtered_rows = filter_success_priority(raw_rows, is_num_search)
@@ -560,7 +719,7 @@ with tab1:
                     card_fields = [("शीट / श्रेणी", str(sheet_status))]
                     grid_items_html = (
                         f'<div class="info-item-purple">'
-                        f'<div class="info-label">शीट / श्रेणी</div>'
+                        f'<div class="info-label">📂 शीट / श्रेणी</div>'
                         f'<div class="info-value">{html.escape(str(sheet_status))}</div>'
                         f'</div>'
                     )
@@ -600,7 +759,7 @@ with tab1:
                     card_html = (
                         f'<div class="result-card">'
                         f'<div class="{header_cls}">'
-                        f'<div style="font-size:1.1rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
+                        f'<div style="font-size:1.15rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
                         f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div>'
                         f'</div>'
                         f'<div class="ben-strip">'
@@ -641,13 +800,13 @@ with tab1:
                             hide_index=True
                         )
             else:
-                st.warning("कोई रिकॉर्ड नहीं मिला। कृपया नंबर या नाम सही से जांचें।")
+                st.warning("🔍 कोई रिकॉर्ड नहीं मिला। कृपया नंबर या नाम सही से जांचें।")
 
 # ==========================================
 # TAB 2: ADMIN MONTHLY EXCEL UPLOAD
 # ==========================================
 with tab2:
-    pwd = st.text_input("एडमिन पासवर्ड दर्ज करें:", type="password")
+    pwd = st.text_input("🔐 एडमिन पासवर्ड दर्ज करें:", type="password")
 
     if pwd == ADMIN_PASSWORD:
         st.success("✅ एडमिन लॉगिन सफल (Supabase Cloud Connected)")
@@ -775,10 +934,10 @@ with tab2:
 
             cur.close()
             conn.close()
+            get_portal_stats.clear()
             if total_saved_all > 0:
                 st.success(f"🎉 {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड Supabase क्लाउड पर स्थायी रूप से सेव हो गए!")
 
-        # --- SHOW UPLOADED FILES LOG & DELETE OPTION ---
         st.divider()
         st.subheader("📊 अपलोड की गई फाइलों का रिकॉर्ड")
         try:
@@ -803,6 +962,7 @@ with tab2:
                         conn.commit()
                         cur.close()
                         conn.close()
+                        get_portal_stats.clear()
                         st.success(f"✅ {del_month} का डेटा हटा दिया गया है।")
                         st.rerun()
             else:
@@ -812,3 +972,11 @@ with tab2:
 
     elif pwd != "":
         st.error("❌ गलत पासवर्ड!")
+
+# --- FOOTER ---
+st.markdown(
+    '<div class="footer-bar">'
+    '🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY) • जिला सामाजिक सुरक्षा कोषांग, चतरा • क्लाउड संचालित पोर्टल'
+    '</div>',
+    unsafe_allow_html=True
+)
