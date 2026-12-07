@@ -32,7 +32,11 @@ st.markdown("""
 }
 @keyframes floatIcon {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-5px); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes sadSway {
+    0%, 100% { transform: rotate(-6deg) scale(1); }
+    50% { transform: rotate(6deg) scale(1.08); }
 }
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(14px); }
@@ -107,7 +111,7 @@ st.markdown("""
     margin-bottom: 20px;
 }
 .kpi-card {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(10px);
     border-radius: 16px;
     padding: 14px 18px;
@@ -158,7 +162,6 @@ st.markdown("""
     box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
 }
 
-/* FIX PRIMARY & FORM SUBMIT BUTTON TO HIGH-TECH GREEN */
 [data-testid="stFormSubmitButton"] button,
 .stButton > button[kind="primary"] {
     background: linear-gradient(90deg, #059669, #10B981, #0D9488) !important;
@@ -184,6 +187,59 @@ st.markdown("""
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     margin-bottom: 14px;
+}
+
+/* POPUP MODAL STYLING */
+.popup-success-box {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    border: 2px solid #10B981;
+    border-radius: 18px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.22);
+}
+.popup-balloon-row {
+    font-size: 2.3rem;
+    letter-spacing: 6px;
+    animation: floatIcon 2s ease-in-out infinite;
+    margin-bottom: 6px;
+}
+.popup-sad-box {
+    background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+    border: 2px solid #EF4444;
+    border-radius: 18px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(239, 68, 68, 0.2);
+}
+.popup-warn-box {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 2px solid #F59E0B;
+    border-radius: 18px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
+}
+.popup-sad-emoji {
+    font-size: 3.6rem;
+    display: inline-block;
+    animation: sadSway 2.2s ease-in-out infinite;
+    margin-bottom: 6px;
+}
+.popup-title-succ { font-size: 1.45rem; font-weight: 900; color: #065F46; margin: 4px 0; }
+.popup-title-err { font-size: 1.4rem; font-weight: 900; color: #991B1B; margin: 4px 0; }
+.popup-title-warn { font-size: 1.4rem; font-weight: 900; color: #92400E; margin: 4px 0; }
+.popup-name { font-size: 1.25rem; font-weight: 800; color: #0F172A; margin: 8px 0; }
+.popup-chip {
+    display: inline-block;
+    background: #FFFFFF;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #0F172A;
+    margin: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
 /* VIP COLOURFUL RESULT CARD */
@@ -472,13 +528,66 @@ def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="
 
     s = str(sheet_status).lower()
     if "discontinue" in s or "discountine" in s or "reject" in s:
-        return f"❌ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।{extra_credit}"
+        return f"😔 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।{extra_credit}"
     elif "dbt" in s or "aadhaar" in s or "npci" in s or "mismatch" in s:
-        return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
+        return f"😟 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     elif "fail" in s:
-        return f"❌ यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
+        return f"😔 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     else:
-        return f"⚠️ यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
+        return f"😟 यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
+
+# --- CELEBRATION & SAD POPUP DIALOG ---
+@st.dialog("📢 JMMMSY भुगतान स्थिति परिणाम", width="large")
+def show_status_popup(popup_data):
+    is_succ = popup_data["is_success"]
+    ben_name = html.escape(popup_data["ben_name"] or "लाभार्थी")
+    month = html.escape(str(popup_data["month"]))
+    amount = html.escape(popup_data["amount"] or "₹2,500")
+    status_lbl = html.escape(popup_data["status_label"])
+    paid_acc = html.escape(popup_data.get("paid_acc") or "")
+    bank_name = html.escape(popup_data.get("bank_name") or "")
+    pay_date = html.escape(popup_data.get("pay_date") or "")
+    solution = html.escape(popup_data["solution"])
+
+    if is_succ:
+        acc_chip = f'<span class="popup-chip">🏦 खाता: {paid_acc}</span>' if paid_acc else ""
+        bank_chip = f'<span class="popup-chip">🏛️ {bank_name}</span>' if bank_name else ""
+        date_chip = f'<span class="popup-chip">📆 तिथि: {pay_date}</span>' if pay_date else ""
+        st.markdown(
+            f'<div class="popup-success-box">'
+            f'<div class="popup-balloon-row">🎈🎊🎉🎈🥳🎈</div>'
+            f'<div class="popup-title-succ">✅ बधाई हो! भुगतान सफल रहा</div>'
+            f'<div class="popup-name">👤 {ben_name}</div>'
+            f'<div>'
+            f'<span class="popup-chip">📅 माह: {month}</span>'
+            f'<span class="popup-chip">💰 राशि: {amount}</span>'
+            f'{acc_chip}{bank_chip}{date_chip}'
+            f'</div>'
+            f'<p style="margin-top:14px;color:#065F46;font-weight:700;font-size:0.95rem;">{solution}</p>'
+            f'<p style="margin-top:10px;color:#047857;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे पूरा कार्ड देखें या रसीद प्रिंट करें।</p>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
+    else:
+        s_low = status_lbl.lower()
+        is_warn = any(w in s_low for w in ("dbt", "aadhaar", "mismatch", "pending"))
+        box_cls = "popup-warn-box" if is_warn else "popup-sad-box"
+        title_cls = "popup-title-warn" if is_warn else "popup-title-err"
+        sad_face = "😟" if is_warn else "😔"
+        st.markdown(
+            f'<div class="{box_cls}">'
+            f'<div class="popup-sad-emoji">{sad_face}</div>'
+            f'<div class="{title_cls}">{status_lbl}</div>'
+            f'<div class="popup-name">👤 {ben_name}</div>'
+            f'<div>'
+            f'<span class="popup-chip">📅 माह: {month}</span>'
+            f'<span class="popup-chip">📂 सूची: {status_lbl}</span>'
+            f'</div>'
+            f'<p style="margin-top:14px;color:#7F1D1D;font-weight:700;font-size:0.95rem;">{solution}</p>'
+            f'<p style="margin-top:10px;color:#64748B;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे पूरा विवरण देखें।</p>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
 
 @st.cache_data(ttl=120)
 def get_portal_stats():
@@ -674,7 +783,14 @@ with tab1:
             filtered_rows = filter_success_priority(raw_rows, is_num_search)
 
             if filtered_rows:
-                st.success(f"🎉 कुल {len(filtered_rows)} रिकॉर्ड मिले:")
+                any_success = any(item[4] for item in filtered_rows)
+                if any_success:
+                    st.balloons()
+                    st.success(f"🎉 बधाई हो! कुल {len(filtered_rows)} रिकॉर्ड मिले:")
+                else:
+                    st.error(f"😔 कुल {len(filtered_rows)} रिकॉर्ड मिले (Success सूची में दर्ज नहीं):")
+
+                first_popup_payload = None
 
                 for idx, (month, sheet_status, src_file, clean_details, success_sheet_flag) in enumerate(filtered_rows):
                     credit_status_val, _ = get_val_by_keywords(
@@ -724,13 +840,18 @@ with tab1:
                         f'</div>'
                     )
                     paid_acc_val = ""
+                    bank_name_val = ""
+                    pay_date_val = ""
                     for label, kws, excl, css_cls in priority_map:
                         val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                         if val and matched_col not in used_cols:
                             if "तिथि" in label:
                                 val = clean_date_str(val)
+                                pay_date_val = val
                             if "भुगतान प्राप्त खाता" in label and not paid_acc_val:
                                 paid_acc_val = val
+                            if label == "बैंक का नाम" and not bank_name_val:
+                                bank_name_val = val
                             card_fields.append((label, val))
                             used_cols.add(matched_col)
                             grid_items_html += (
@@ -742,19 +863,32 @@ with tab1:
 
                     if success_sheet_flag:
                         display_status = "Success"
-                        header_cls, sol_cls, amt_cls, status_icon = "card-header-success", "solution-box", "amount-badge-success", "✅"
+                        header_cls, sol_cls, amt_cls, status_icon = "card-header-success", "solution-box", "amount-badge-success", "✅🎈"
                     else:
                         display_status = str(sheet_status)
                         s_low = str(sheet_status).lower()
                         if "dbt" in s_low or "aadhaar" in s_low or "mismatch" in s_low or "pending" in s_low:
-                            header_cls, sol_cls, amt_cls, status_icon = "card-header-warn", "solution-box-warn", "amount-badge-warn", "⚠️"
+                            header_cls, sol_cls, amt_cls, status_icon = "card-header-warn", "solution-box-warn", "amount-badge-warn", "😟"
                         else:
-                            header_cls, sol_cls, amt_cls, status_icon = "card-header-error", "solution-box-error", "amount-badge-error", "❌"
+                            header_cls, sol_cls, amt_cls, status_icon = "card-header-error", "solution-box-error", "amount-badge-error", "😔"
 
                     reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
                     solution_text = get_solution_text(
                         success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_val
                     )
+
+                    if idx == 0:
+                        first_popup_payload = {
+                            "is_success": success_sheet_flag,
+                            "ben_name": ben_name,
+                            "month": month,
+                            "amount": amount_val or "₹2,500",
+                            "status_label": display_status,
+                            "paid_acc": paid_acc_val,
+                            "bank_name": bank_name_val,
+                            "pay_date": pay_date_val,
+                            "solution": solution_text
+                        }
 
                     card_html = (
                         f'<div class="result-card">'
@@ -799,8 +933,12 @@ with tab1:
                             width="stretch",
                             hide_index=True
                         )
+
+                # Trigger Popup Dialog for top result
+                if first_popup_payload:
+                    show_status_popup(first_popup_payload)
             else:
-                st.warning("🔍 कोई रिकॉर्ड नहीं मिला। कृपया नंबर या नाम सही से जांचें।")
+                st.warning("😔 कोई रिकॉर्ड नहीं मिला। कृपया नंबर या नाम सही से जांचें।")
 
 # ==========================================
 # TAB 2: ADMIN MONTHLY EXCEL UPLOAD
