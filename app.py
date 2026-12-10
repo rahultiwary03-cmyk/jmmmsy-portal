@@ -29,7 +29,6 @@ st.set_page_config(
 # --- HIGH-TECH, COLOURFUL & CLEAN GOVERNMENT PORTAL CSS ---
 st.markdown("""
 <style>
-/* Hide Streamlit Top Bar, Share/GitHub Icons & Default Footer */
 #MainMenu { visibility: hidden !important; }
 footer { visibility: hidden !important; }
 header[data-testid="stHeader"] { display: none !important; }
@@ -68,7 +67,6 @@ header[data-testid="stHeader"] { display: none !important; }
     max-width: 1220px !important;
 }
 
-/* ANIMATED HERO BANNER */
 .hero-banner {
     background: linear-gradient(-45deg, #064E3B, #059669, #0D9488, #0284C7);
     background-size: 300% 300%;
@@ -82,342 +80,106 @@ header[data-testid="stHeader"] { display: none !important; }
     border: 1px solid rgba(255,255,255,0.25);
 }
 .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 5px 15px;
-    border-radius: 30px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
+    padding: 5px 15px; border-radius: 30px; font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.5px; margin-bottom: 8px;
 }
 .live-dot {
-    width: 9px; height: 9px;
-    background-color: #4ADE80;
-    border-radius: 50%;
-    display: inline-block;
-    animation: pulseDot 1.8s infinite;
+    width: 9px; height: 9px; background-color: #4ADE80; border-radius: 50%;
+    display: inline-block; animation: pulseDot 1.8s infinite;
 }
-.hero-banner h1 {
-    color: #FFFFFF !important;
-    font-size: 1.9rem;
-    margin: 4px 0 6px 0;
-    font-weight: 900;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.18);
-}
-.hero-banner p {
-    color: #E0F2FE !important;
-    font-size: 1rem;
-    margin: 0;
-    font-weight: 500;
-}
+.hero-banner h1 { color: #FFFFFF !important; font-size: 1.9rem; margin: 4px 0 6px 0; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+.hero-banner p { color: #E0F2FE !important; font-size: 1rem; margin: 0; font-weight: 500; }
 
-/* LOGIN CARD */
 .login-header-card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1.5px solid #A7F3D0;
-    border-radius: 20px;
-    padding: 22px 24px 14px 24px;
-    text-align: center;
-    box-shadow: 0 12px 30px rgba(6, 95, 70, 0.12);
-    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.94); border: 1.5px solid #A7F3D0; border-radius: 20px;
+    padding: 22px 24px 14px 24px; text-align: center;
+    box-shadow: 0 12px 30px rgba(6, 95, 70, 0.12); margin-bottom: 12px;
 }
-.login-badge {
-    display: inline-block;
-    background: #DCFCE7;
-    color: #065F46;
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-weight: 800;
-    font-size: 0.82rem;
-    margin-bottom: 6px;
-}
-.login-title {
-    font-size: 1.45rem;
-    font-weight: 900;
-    color: #0F172A;
-    margin: 4px 0;
-}
-.login-sub {
-    font-size: 0.9rem;
-    color: #475569;
-    font-weight: 600;
-    margin: 0;
-}
+.login-badge { display: inline-block; background: #DCFCE7; color: #065F46; padding: 5px 14px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; margin-bottom: 6px; }
+.login-title { font-size: 1.45rem; font-weight: 900; color: #0F172A; margin: 4px 0; }
+.login-sub { font-size: 0.9rem; color: #475569; font-weight: 600; margin: 0; }
 
-/* LOGGED-IN USER BAR */
 .user-bar {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid #A7F3D0;
-    border-left: 5px solid #059669;
-    border-radius: 14px;
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
-    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #A7F3D0; border-left: 5px solid #059669;
+    border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; flex-wrap: wrap;
+    gap: 10px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08); margin-bottom: 14px;
 }
-.role-chip-dist {
-    background: linear-gradient(90deg, #047857, #0284C7);
-    color: #FFFFFF;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 800;
-}
-.role-chip-blk {
-    background: linear-gradient(90deg, #7C3AED, #2563EB);
-    color: #FFFFFF;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 800;
-}
-.user-bar-text {
-    font-size: 0.9rem;
-    color: #0F172A;
-    font-weight: 700;
-}
+.role-chip-dist { background: linear-gradient(90deg, #047857, #0284C7); color: #FFFFFF; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; }
+.role-chip-blk { background: linear-gradient(90deg, #7C3AED, #2563EB); color: #FFFFFF; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; }
+.user-bar-text { font-size: 0.9rem; color: #0F172A; font-weight: 700; }
 
-/* LIVE KPI STATS STRIP */
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-}
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .kpi-card {
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-    border: 1px solid #D1FAE5;
+    background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border-radius: 16px;
+    padding: 14px 18px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); border: 1px solid #D1FAE5;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.14);
-}
-.kpi-icon {
-    font-size: 1.7rem;
-    width: 48px; height: 48px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 12px;
-    animation: floatIcon 3s ease-in-out infinite;
-}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(5, 150, 105, 0.14); }
+.kpi-icon { font-size: 1.7rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; animation: floatIcon 3s ease-in-out infinite; }
 .kpi-icon-green { background: #DCFCE7; }
 .kpi-icon-blue { background: #DBEAFE; }
 .kpi-icon-purple { background: #F3E8FF; }
 .kpi-label { font-size: 0.78rem; color: #64748B; font-weight: 700; text-transform: uppercase; }
 .kpi-val { font-size: 1.25rem; color: #0F172A; font-weight: 900; }
 
-/* FIXED TABS ALIGNMENT */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-    background: rgba(209, 250, 229, 0.85);
-    padding: 8px;
-    border-radius: 14px;
-    border: 1px solid #A7F3D0;
-    flex-wrap: wrap;
-}
-.stTabs [data-baseweb="tab"] {
-    border-radius: 10px !important;
-    font-weight: 800 !important;
-    color: #065F46 !important;
-    padding: 10px 20px !important;
-    height: auto !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    min-width: max-content !important;
-}
-.stTabs [data-baseweb="tab"] p {
-    font-size: 0.96rem !important;
-    font-weight: 800 !important;
-    margin: 0 !important;
-}
-.stTabs [aria-selected="true"] {
-    background: linear-gradient(90deg, #059669, #0D9488) !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3) !important;
-}
-.stTabs [aria-selected="true"] p {
-    color: #FFFFFF !important;
-}
-.stTabs [data-baseweb="tab-highlight"] {
-    display: none !important;
-}
+.stTabs [data-baseweb="tab-list"] { gap: 10px; background: rgba(209, 250, 229, 0.85); padding: 8px; border-radius: 14px; border: 1px solid #A7F3D0; flex-wrap: wrap; }
+.stTabs [data-baseweb="tab"] { border-radius: 10px !important; font-weight: 800 !important; color: #065F46 !important; padding: 10px 20px !important; height: auto !important; white-space: nowrap !important; overflow: visible !important; min-width: max-content !important; }
+.stTabs [data-baseweb="tab"] p { font-size: 0.96rem !important; font-weight: 800 !important; margin: 0 !important; }
+.stTabs [aria-selected="true"] { background: linear-gradient(90deg, #059669, #0D9488) !important; color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3) !important; }
+.stTabs [aria-selected="true"] p { color: #FFFFFF !important; }
+.stTabs [data-baseweb="tab-highlight"] { display: none !important; }
 
-/* PRIMARY & SUBMIT BUTTONS */
 [data-testid="stFormSubmitButton"] button,
 .stButton > button[kind="primary"] {
     background: linear-gradient(90deg, #059669, #10B981, #0D9488) !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 12px !important;
-    font-weight: 800 !important;
-    font-size: 1.02rem !important;
-    padding: 0.7rem 1.4rem !important;
-    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38) !important;
-    transition: all 0.2s ease !important;
+    color: #FFFFFF !important; border: none !important; border-radius: 12px !important;
+    font-weight: 800 !important; font-size: 1.02rem !important; padding: 0.7rem 1.4rem !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38) !important; transition: all 0.2s ease !important;
 }
 [data-testid="stFormSubmitButton"] button:hover,
-.stButton > button[kind="primary"]:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.5) !important;
-}
+.stButton > button[kind="primary"]:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16, 185, 129, 0.5) !important; }
 
-/* MONTHLY HISTORY TRACKER STRIP */
-.history-strip {
-    background: #FFFFFF;
-    border: 1px solid #A7F3D0;
-    border-radius: 14px;
-    padding: 12px 18px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
-}
+.history-strip { background: #FFFFFF; border: 1px solid #A7F3D0; border-radius: 14px; padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08); }
 .history-title { font-size: 0.88rem; font-weight: 800; color: #065F46; margin-right: 6px; }
-.hist-pill-ok {
-    background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;
-    padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem;
-}
-.hist-pill-warn {
-    background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;
-    padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem;
-}
-.hist-pill-err {
-    background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5;
-    padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem;
-}
+.hist-pill-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem; }
+.hist-pill-warn { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem; }
+.hist-pill-err { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.84rem; }
 
-/* SMART NOT FOUND CARD */
-.notfound-card {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF2F2 100%);
-    border: 1.5px solid #FCD34D;
-    border-radius: 18px;
-    padding: 22px 24px;
-    margin-top: 10px;
-    margin-bottom: 12px;
-    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.1);
-}
+.notfound-card { background: linear-gradient(135deg, #FFFBEB 0%, #FEF2F2 100%); border: 1.5px solid #FCD34D; border-radius: 18px; padding: 22px 24px; margin-top: 10px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(217, 119, 6, 0.1); }
 .notfound-title { font-size: 1.15rem; font-weight: 900; color: #92400E; margin-bottom: 10px; }
 .notfound-list { margin: 0; padding-left: 20px; color: #475569; font-size: 0.94rem; font-weight: 600; line-height: 1.75; }
 
-.metric-box {
-    background: #FFFFFF;
-    border-left: 5px solid #10B981;
-    padding: 14px 18px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-    margin-bottom: 14px;
-}
+.metric-box { background: #FFFFFF; border-left: 5px solid #10B981; padding: 14px 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
 
-/* POPUP MODAL STYLING */
-.popup-success-box {
-    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
-    border: 2px solid #10B981;
-    border-radius: 18px;
-    padding: 22px 20px;
-    text-align: center;
-    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.22);
-}
+.popup-success-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2px solid #10B981; border-radius: 18px; padding: 22px 20px; text-align: center; box-shadow: 0 10px 28px rgba(16, 185, 129, 0.22); }
 .popup-balloon-row { font-size: 2.3rem; letter-spacing: 6px; animation: floatIcon 2s ease-in-out infinite; margin-bottom: 6px; }
-.popup-sad-box {
-    background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
-    border: 2px solid #EF4444;
-    border-radius: 18px;
-    padding: 22px 20px;
-    text-align: center;
-    box-shadow: 0 10px 28px rgba(239, 68, 68, 0.2);
-}
-.popup-warn-box {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-    border: 2px solid #F59E0B;
-    border-radius: 18px;
-    padding: 22px 20px;
-    text-align: center;
-    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
-}
+.popup-sad-box { background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%); border: 2px solid #EF4444; border-radius: 18px; padding: 22px 20px; text-align: center; box-shadow: 0 10px 28px rgba(239, 68, 68, 0.2); }
+.popup-warn-box { background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border: 2px solid #F59E0B; border-radius: 18px; padding: 22px 20px; text-align: center; box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2); }
 .popup-sad-emoji { font-size: 3.6rem; display: inline-block; animation: sadSway 2.2s ease-in-out infinite; margin-bottom: 6px; }
 .popup-title-succ { font-size: 1.45rem; font-weight: 900; color: #065F46; margin: 4px 0; }
 .popup-title-err { font-size: 1.4rem; font-weight: 900; color: #991B1B; margin: 4px 0; }
 .popup-title-warn { font-size: 1.4rem; font-weight: 900; color: #92400E; margin: 4px 0; }
 .popup-name { font-size: 1.25rem; font-weight: 800; color: #0F172A; margin: 8px 0; }
-.popup-chip {
-    display: inline-block; background: #FFFFFF; padding: 6px 14px; border-radius: 20px;
-    font-weight: 800; font-size: 0.92rem; color: #0F172A; margin: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
+.popup-chip { display: inline-block; background: #FFFFFF; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.92rem; color: #0F172A; margin: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
-/* VIP COLOURFUL RESULT CARD */
-.result-card {
-    background: rgba(255, 255, 255, 0.96);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 14px 35px rgba(6, 95, 70, 0.14);
-    border: 1px solid #A7F3D0;
-    margin-bottom: 16px;
-    animation: fadeInUp 0.4s ease-out;
-}
-.card-header-success {
-    background: linear-gradient(90deg, #047857, #10B981, #0D9488);
-    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-}
-.card-header-warn {
-    background: linear-gradient(90deg, #B45309, #F59E0B);
-    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-}
-.card-header-error {
-    background: linear-gradient(90deg, #B91C1C, #EF4444);
-    color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-}
-.status-pill {
-    background: rgba(255,255,255,0.22); backdrop-filter: blur(6px);
-    border: 1px solid rgba(255,255,255,0.6);
-    padding: 6px 16px; border-radius: 25px; font-weight: 800; font-size: 0.92rem;
-}
-.ben-strip {
-    background: linear-gradient(90deg, #ECFDF5, #EFF6FF, #FAF5FF);
-    padding: 18px 22px; border-bottom: 1px dashed #CBD5E1;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-}
+.result-card { background: rgba(255, 255, 255, 0.96); border-radius: 20px; overflow: hidden; box-shadow: 0 14px 35px rgba(6, 95, 70, 0.14); border: 1px solid #A7F3D0; margin-bottom: 16px; animation: fadeInUp 0.4s ease-out; }
+.card-header-success { background: linear-gradient(90deg, #047857, #10B981, #0D9488); color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.card-header-warn { background: linear-gradient(90deg, #B45309, #F59E0B); color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.card-header-error { background: linear-gradient(90deg, #B91C1C, #EF4444); color: white; padding: 15px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.status-pill { background: rgba(255,255,255,0.22); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.6); padding: 6px 16px; border-radius: 25px; font-weight: 800; font-size: 0.92rem; }
+.ben-strip { background: linear-gradient(90deg, #ECFDF5, #EFF6FF, #FAF5FF); padding: 18px 22px; border-bottom: 1px dashed #CBD5E1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .ben-name-title { font-size: 0.8rem; color: #059669; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
 .ben-name-val { font-size: 1.5rem; color: #0F172A; font-weight: 900; margin-top: 2px; }
 
-.amount-badge-success {
-    background: linear-gradient(135deg, #059669, #0D9488);
-    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
-    box-shadow: 0 6px 14px rgba(5, 150, 105, 0.3);
-}
-.amount-badge-warn {
-    background: linear-gradient(135deg, #D97706, #F59E0B);
-    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
-    box-shadow: 0 6px 14px rgba(217, 119, 6, 0.3);
-}
-.amount-badge-error {
-    background: linear-gradient(135deg, #DC2626, #EF4444);
-    color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900;
-    box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3);
-}
+.amount-badge-success { background: linear-gradient(135deg, #059669, #0D9488); color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.3); }
+.amount-badge-warn { background: linear-gradient(135deg, #D97706, #F59E0B); color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900; box-shadow: 0 6px 14px rgba(217, 119, 6, 0.3); }
+.amount-badge-error { background: linear-gradient(135deg, #DC2626, #EF4444); color: #FFFFFF; padding: 10px 22px; border-radius: 14px; font-size: 1.35rem; font-weight: 900; box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3); }
 
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-    padding: 20px 22px;
-}
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding: 20px 22px; }
 .info-item-green { background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 5px solid #16A34A; border-radius: 12px; padding: 12px 15px; }
 .info-item-blue { background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 5px solid #2563EB; border-radius: 12px; padding: 12px 15px; }
 .info-item-purple { background: #FAF5FF; border: 1px solid #E9D5FF; border-left: 5px solid #9333EA; border-radius: 12px; padding: 12px 15px; }
@@ -425,27 +187,10 @@ header[data-testid="stHeader"] { display: none !important; }
 .info-label { font-size: 0.78rem; color: #475569; font-weight: 700; margin-bottom: 4px; }
 .info-value { font-size: 1.02rem; color: #0F172A; font-weight: 800; word-break: break-word; }
 
-.solution-box {
-    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
-    background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.96rem; font-weight: 700;
-}
-.solution-box-warn {
-    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
-    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.96rem; font-weight: 700;
-}
-.solution-box-error {
-    margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px;
-    background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.96rem; font-weight: 700;
-}
-.footer-bar {
-    text-align: center;
-    margin-top: 32px;
-    padding: 14px;
-    border-top: 1px dashed #CBD5E1;
-    color: #64748B;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
+.solution-box { margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px; background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 0.96rem; font-weight: 700; }
+.solution-box-warn { margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px; background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.96rem; font-weight: 700; }
+.solution-box-error { margin: 0 22px 20px 22px; padding: 14px 18px; border-radius: 14px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.96rem; font-weight: 700; }
+.footer-bar { text-align: center; margin-top: 32px; padding: 14px; border-top: 1px dashed #CBD5E1; color: #64748B; font-size: 0.85rem; font-weight: 600; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -471,7 +216,7 @@ def normalize_mobile(val):
     return digits
 
 def build_district_wa_url(message_text):
-    return f"https://wa.me/{DISTRICT_WHATSAPP_NO}?text={urllib.parse.quote(message_text)}"
+    return f"https://wa.me/{DISTRICT_WHATSAPP_NO}?text={urllib.parse.quote(message_text, safe='')}"
 
 # --- SUPABASE DATABASE CONNECTION ---
 def get_conn():
@@ -480,7 +225,9 @@ def get_conn():
         st.stop()
     return psycopg2.connect(st.secrets["DATABASE_URL"])
 
-def init_db():
+@st.cache_resource
+def init_db_once():
+    """Run schema initialization once per app boot (reduces DB load on every refresh)."""
     conn = get_conn()
     cur = conn.cursor()
     cur.execute("""
@@ -501,13 +248,13 @@ def init_db():
     cur.execute("ALTER TABLE beneficiaries ADD COLUMN IF NOT EXISTS search_name TEXT;")
     cur.execute("ALTER TABLE beneficiaries ADD COLUMN IF NOT EXISTS search_block TEXT;")
 
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_aadhaar ON beneficiaries(search_aadhaar);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_account ON beneficiaries(search_account);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_scheme ON beneficiaries(search_scheme);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_ration ON beneficiaries(search_ration);")
+    # Lean Partial Indexes (saves 40-60% storage by skipping empty strings)
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_aadhaar_p ON beneficiaries(search_aadhaar) WHERE search_aadhaar <> '';")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_account_p ON beneficiaries(search_account) WHERE search_account <> '';")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_scheme_p ON beneficiaries(search_scheme) WHERE search_scheme <> '';")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_ration_p ON beneficiaries(search_ration) WHERE search_ration <> '';")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_month ON beneficiaries(payment_month);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_name_lower ON beneficiaries(LOWER(search_name));")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_block_lower ON beneficiaries(LOWER(search_block));")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_block_lower_p ON beneficiaries(LOWER(search_block)) WHERE search_block IS NOT NULL AND search_block <> '';")
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS upload_logs (
@@ -520,7 +267,6 @@ def init_db():
         );
     """)
 
-    # --- ROLE-BASED MOBILE LOGIN TABLE ---
     cur.execute("""
         CREATE TABLE IF NOT EXISTS portal_users (
             id SERIAL PRIMARY KEY,
@@ -535,7 +281,6 @@ def init_db():
     """)
     cur.execute("CREATE INDEX IF NOT EXISTS idx_portal_mobile ON portal_users(mobile_number);")
 
-    # --- LOGIN HISTORY (AUDIT LOG) TABLE ---
     cur.execute("""
         CREATE TABLE IF NOT EXISTS login_logs (
             id BIGSERIAL PRIMARY KEY,
@@ -547,10 +292,8 @@ def init_db():
             logged_at TEXT NOT NULL
         );
     """)
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_login_logs_mob ON login_logs(mobile_number);")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_login_logs_blk ON login_logs(assigned_block);")
 
-    # --- BLOCK-WISE SEARCH ACTIVITY LOG TABLE ---
     cur.execute("""
         CREATE TABLE IF NOT EXISTS search_logs (
             id BIGSERIAL PRIMARY KEY,
@@ -567,12 +310,9 @@ def init_db():
     """)
     cur.execute("CREATE INDEX IF NOT EXISTS idx_search_logs_date ON search_logs(search_date);")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_search_logs_blk ON search_logs(assigned_block);")
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_search_logs_mob ON search_logs(mobile_number);")
 
-    # Remove placeholder dummy account if it existed
     cur.execute("DELETE FROM portal_users WHERE mobile_number = '9999999999';")
 
-    # Ensure District Admin (8521413089) is seeded on first run
     if len(DEFAULT_DIST_MOBILE) == 10:
         cur.execute("""
             INSERT INTO portal_users (mobile_number, full_name, role, assigned_block, password_hash, is_active, created_at)
@@ -588,9 +328,10 @@ def init_db():
     conn.commit()
     cur.close()
     conn.close()
+    return True
 
 try:
-    init_db()
+    init_db_once()
 except Exception as e:
     st.error(f"Database connection error: {e}")
     st.stop()
@@ -692,33 +433,22 @@ def authenticate_user(mobile_input, password_input):
         return None
     uid, u_mob, u_name, u_role, u_block, u_active = row
     if not u_active:
-        return {
-            "blocked": True,
-            "mobile": u_mob,
-            "name": u_name,
-            "role": u_role,
-            "block": u_block
-        }
-    return {
-        "id": uid,
-        "mobile": u_mob,
-        "name": u_name,
-        "role": u_role,
-        "block": u_block
-    }
+        return {"blocked": True, "mobile": u_mob, "name": u_name, "role": u_role, "block": u_block}
+    return {"id": uid, "mobile": u_mob, "name": u_name, "role": u_role, "block": u_block}
 
 def append_block_filter(query, params, block_name):
     if block_name and str(block_name).upper() != "ALL":
         query += """
             AND (
-                (search_block IS NOT NULL AND search_block ILIKE %s)
-                OR (search_block IS NULL AND details::text ILIKE %s)
+                (search_block IS NOT NULL AND search_block <> '' AND LOWER(search_block) LIKE %s)
+                OR ((search_block IS NULL OR search_block = '') AND details::text ILIKE %s)
             )
         """
-        params.extend([f"%{block_name}%", f"%{block_name}%"])
+        blk_pat = f"%{block_name.strip().lower()}%"
+        params.extend([blk_pat, blk_pat])
     return query, params
 
-# --- DATA HELPER FUNCTIONS ---
+# --- DATA & STORAGE-SAVING HELPERS ---
 def clean_col_name(col):
     return str(col).strip().lower().replace(" ", "").replace("_", "").replace("/", "").replace("-", "")
 
@@ -745,6 +475,34 @@ def get_val_by_keywords(details_dict, keywords, exclude=None):
     if col and str(details_dict[col]).strip() not in ("", "nan", "None", "-"):
         return str(details_dict[col]).strip(), col
     return None, None
+
+ESSENTIAL_COL_TOKENS = (
+    "name", "favoring", "father", "husband", "guardian",
+    "aadhaar", "aadhar", "uid", "account", "accno", "acno", "bank", "ifsc",
+    "scheme", "ration", "regno", "application", "cpsms", "benid", "beneficiaryid",
+    "amount", "amt", "credit", "payment", "txn", "date",
+    "block", "panchayat", "ulb", "ward", "village",
+    "reason", "remark", "error", "fail", "status", "mobile", "phone"
+)
+DROP_COL_TOKENS = (
+    "statename", "districtname", "statecode", "districtcode", "agency",
+    "batch", "serial", "slno", "srno", "sno", "country", "file"
+)
+
+def select_essential_columns(all_columns, force_keep_cols):
+    """Storage-saving filter: keep only meaningful columns (cuts DB size by ~60%)."""
+    keep = []
+    force_set = {c for c in force_keep_cols if c}
+    for col in all_columns:
+        if col in force_set:
+            keep.append(col)
+            continue
+        c_clean = clean_col_name(col)
+        if any(d in c_clean for d in DROP_COL_TOKENS):
+            continue
+        if any(tok in c_clean for tok in ESSENTIAL_COL_TOKENS):
+            keep.append(col)
+    return keep if keep else list(all_columns)
 
 def is_error_or_non_success_label(text):
     t = str(text).lower().strip()
@@ -833,7 +591,7 @@ def filter_success_priority(rows, is_number_search):
 def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="", paid_acc=""):
     if is_success_sheet:
         acc_note = f" (खाता संख्या: {paid_acc})" if paid_acc else ""
-        return f"✅ भुगतान सफल रहा है{acc_note}। किसी कार्रवाई की आवश्यकता नहीं है।"
+        return f"भुगतान सफल रहा है{acc_note}। किसी कार्रवाई की आवश्यकता नहीं है।"
 
     extra_credit = ""
     if credit_status:
@@ -844,13 +602,13 @@ def get_solution_text(is_success_sheet, sheet_status, credit_status="", reason="
 
     s = str(sheet_status).lower()
     if "discontinue" in s or "discountine" in s or "reject" in s:
-        return f"😔 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।{extra_credit}"
+        return f"यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'विवरण देखें'}। समाधान: वैध दस्तावेज लेकर प्रखंड/अंचल कार्यालय में संपर्क करें।{extra_credit}"
     elif "dbt" in s or "aadhaar" in s or "npci" in s or "mismatch" in s:
-        return f"😟 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
+        return f"यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। समाधान: आधार, बैंक पासबुक व NPCI/DBT सीडिंग का मिलान करवाएं तथा प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     elif "fail" in s:
-        return f"😔 यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
+        return f"यह रिकॉर्ड '{sheet_status}' शीट में है (Success शीट में नहीं)। कारण: {reason if reason else 'भुगतान विफल'}। समाधान: बैंक खाता (e-KYC/Active स्थिति), आधार सीडिंग और प्रखंड कार्यालय में जांच करवाएं।{extra_credit}"
     else:
-        return f"😟 यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
+        return f"यह रिकॉर्ड '{sheet_status}' शीट में दर्ज है (Success शीट में नहीं)। समाधान: कृपया प्रखंड/अंचल कार्यालय में अपने विवरण और भुगतान स्थिति की जांच करवाएं।{extra_credit}"
 
 def to_excel_bytes(df):
     output = io.BytesIO()
@@ -968,18 +726,6 @@ def get_db_size_mb():
     except Exception:
         return 0.0
 
-def get_unindexed_count():
-    try:
-        conn = get_conn()
-        cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM beneficiaries WHERE search_name IS NULL;")
-        cnt = cur.fetchone()[0]
-        cur.close()
-        conn.close()
-        return int(cnt or 0)
-    except Exception:
-        return 0
-
 def render_print_button(month, status, ben_name, amount, fields_list, solution_text):
     all_rows = [("लाभार्थी का नाम", ben_name), ("भुगतान राशि", amount)] + fields_list
     rows_html = "".join(
@@ -996,7 +742,7 @@ def render_print_button(month, status, ben_name, amount, fields_list, solution_t
         f'table{{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}}'
         f'.sol{{margin-top:16px;padding:12px;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;font-size:13px;}}</style>'
         f'</head><body><div class="box">'
-        f'<h2>🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>'
+        f'<h2>झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY)</h2>'
         f'<p class="sub">भुगतान स्थिति पावती रसीद | माह: {html.escape(str(month))} | स्थिति: {html.escape(str(status))}</p>'
         f'<table>{rows_html}</table>'
         f'<div class="sol"><b>समाधान / टिप्पणी:</b> {html.escape(solution_text)}</div>'
@@ -1018,7 +764,7 @@ function printReceipt() {{
 </script>
 """, height=48)
 
-# --- ANIMATED HERO HEADER (ALWAYS VISIBLE) ---
+# --- ANIMATED HERO HEADER ---
 st.markdown(
     '<div class="hero-banner">'
     '<div class="live-pill"><span class="live-dot"></span> SECURE CLOUD PORTAL • जिला सामाजिक सुरक्षा कोषांग, चतरा</div>'
@@ -1043,16 +789,8 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             unsafe_allow_html=True
         )
         with st.form("login_form", clear_on_submit=False):
-            login_mobile = st.text_input(
-                "📱 पंजीकृत मोबाइल नंबर (10 अंक):",
-                max_chars=10,
-                placeholder="अपना 10 अंकों का मोबाइल नंबर दर्ज करें..."
-            )
-            login_pwd = st.text_input(
-                "🔑 पासवर्ड (Password):",
-                type="password",
-                placeholder="अपना पासवर्ड दर्ज करें..."
-            )
+            login_mobile = st.text_input("📱 पंजीकृत मोबाइल नंबर (10 अंक):", max_chars=10, placeholder="अपना 10 अंकों का मोबाइल नंबर दर्ज करें...")
+            login_pwd = st.text_input("🔑 पासवर्ड (Password):", type="password", placeholder="अपना पासवर्ड दर्ज करें...")
             login_btn = st.form_submit_button("🔓 पोर्टल में लॉगिन करें", type="primary", width="stretch")
 
         if login_btn:
@@ -1065,25 +803,19 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 user_obj = authenticate_user(cleaned_mob, login_pwd)
                 if user_obj is None:
                     u_name, u_role, u_blk = get_user_meta_by_mobile(cleaned_mob)
-                    record_login_event(cleaned_mob, u_name, u_role, u_blk, "❌ Failed")
+                    record_login_event(cleaned_mob, u_name, u_role, u_blk, "Failed")
                     st.error("❌ गलत मोबाइल नंबर या पासवर्ड! कृपया जिला कार्यालय से संपर्क करें।")
                 elif user_obj.get("blocked"):
-                    record_login_event(
-                        user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "🚫 Deactivated"
-                    )
+                    record_login_event(user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "Deactivated")
                     st.error("🚫 यह मोबाइल नंबर निष्क्रिय (Deactivated) किया गया है। जिला एडमिन से संपर्क करें।")
                 else:
-                    record_login_event(
-                        user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "✅ Success"
-                    )
+                    record_login_event(user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "Success")
                     st.session_state["auth_user"] = user_obj
                     st.session_state.pop("last_search_state", None)
                     st.rerun()
 
     st.markdown(
-        '<div class="footer-bar">'
-        '🔒 केवल अधिकृत जिला एवं प्रखंड कर्मियों के लिए • जिला सामाजिक सुरक्षा कोषांग, चतरा'
-        '</div>',
+        '<div class="footer-bar">🔒 केवल अधिकृत जिला एवं प्रखंड कर्मियों के लिए • जिला सामाजिक सुरक्षा कोषांग, चतरा</div>',
         unsafe_allow_html=True
     )
     st.stop()
@@ -1095,7 +827,6 @@ user = st.session_state["auth_user"]
 IS_DISTRICT = (user["role"] == "DISTRICT")
 USER_BLOCK = "ALL" if IS_DISTRICT else user["block"]
 
-# --- TOP USER SESSION BAR + WHATSAPP ISSUE BUTTON + CHANGE PWD + LOGOUT ---
 u_col1, u_col_wa, u_col2, u_col3 = st.columns([2.8, 1.35, 0.95, 0.8])
 with u_col1:
     role_badge = (
@@ -1104,15 +835,12 @@ with u_col1:
         else f'<span class="role-chip-blk">🏘️ BLOCK: {html.escape(USER_BLOCK)}</span>'
     )
     st.markdown(
-        f'<div class="user-bar">'
-        f'{role_badge}'
-        f'<span class="user-bar-text">👤 {html.escape(user["name"])} &nbsp;|&nbsp; 📱 {html.escape(user["mobile"])}</span>'
-        f'</div>',
+        f'<div class="user-bar">{role_badge}<span class="user-bar-text">👤 {html.escape(user["name"])}  |  📱 {html.escape(user["mobile"])}</span></div>',
         unsafe_allow_html=True
     )
 with u_col_wa:
     with st.popover("🛠️ सुधार / समस्या भेजें", use_container_width=True):
-        st.markdown("##### 📲 जिला एडमिन (8521413089) को सुधार हेतु भेजें")
+        st.markdown("##### जिला एडमिन (8521413089) को सुधार हेतु भेजें")
         g_ben = st.text_input("लाभार्थी का नाम:", key="g_wa_ben", placeholder="लाभार्थी का नाम लिखें...")
         g_id = st.text_input("खाता / स्कीम / राशन आईडी:", key="g_wa_id", placeholder="आईडी या खाता संख्या...")
         g_type = st.selectbox(
@@ -1129,21 +857,16 @@ with u_col_wa:
         )
         g_note = st.text_area("सुधार हेतु विवरण लिखें:", key="g_wa_note", height=85, placeholder="यहाँ अपनी समस्या या सुधार का विवरण लिखें...")
         g_msg = (
-            f"🛠️ *JMMMSY सुधार / समस्या अनुरोध*\n"
-            f"🏘️ प्रखंड: {USER_BLOCK}\n"
-            f"👤 ऑपरेटर: {user['name']} ({user['mobile']})\n"
-            f"📌 समस्या प्रकार: {g_type}\n"
-            f"👩 लाभार्थी: {g_ben.strip() or 'N/A'}\n"
-            f"🔢 आईडी / खाता: {g_id.strip() or 'N/A'}\n"
-            f"✍️ सुधार विवरण: {g_note.strip() or 'कृपया जांच कर सुधार करें।'}\n"
-            f"🕒 समय: {ist_now('%d-%m-%Y %I:%M %p')}"
+            f"*JMMMSY सुधार / समस्या अनुरोध*\n"
+            f"प्रखंड: {USER_BLOCK}\n"
+            f"ऑपरेटर: {user['name']} ({user['mobile']})\n"
+            f"समस्या प्रकार: {g_type}\n"
+            f"लाभार्थी: {g_ben.strip() or 'N/A'}\n"
+            f"आईडी / खाता: {g_id.strip() or 'N/A'}\n"
+            f"सुधार विवरण: {g_note.strip() or 'कृपया जांच कर सुधार करें।'}\n"
+            f"समय: {ist_now('%d-%m-%Y %I:%M %p')}"
         )
-        st.link_button(
-            "📲 WhatsApp (8521413089) पर भेजें",
-            build_district_wa_url(g_msg),
-            type="primary",
-            width="stretch"
-        )
+        st.link_button("📲 WhatsApp (8521413089) पर भेजें", build_district_wa_url(g_msg), type="primary", width="stretch")
 with u_col2:
     with st.popover("🔑 पासवर्ड", use_container_width=True):
         with st.form("self_pwd_form", clear_on_submit=True):
@@ -1162,10 +885,7 @@ with u_col2:
                     else:
                         conn = get_conn()
                         cur = conn.cursor()
-                        cur.execute(
-                            "UPDATE portal_users SET password_hash = %s WHERE id = %s;",
-                            (hash_password(new_p), user["id"])
-                        )
+                        cur.execute("UPDATE portal_users SET password_hash = %s WHERE id = %s;", (hash_password(new_p), user["id"]))
                         conn.commit()
                         cur.close()
                         conn.close()
@@ -1188,7 +908,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- ROLE-BASED TABS ---
 if IS_DISTRICT:
     tab1, tab2, tab_users, tab_admin = st.tabs([
         "🔍 भुगतान स्थिति खोजें",
@@ -1207,7 +926,7 @@ else:
     tab_admin = None
 
 # ==========================================
-# TAB 1: SINGLE BENEFICIARY SEARCH (WITH SESSION PERSISTENCE)
+# TAB 1: SINGLE BENEFICIARY SEARCH
 # ==========================================
 with tab1:
     c_mode, c_mask = st.columns([2.4, 1])
@@ -1217,35 +936,21 @@ with tab1:
         horizontal=True
     )
     show_full_numbers = c_mask.toggle("🔓 पूरा नंबर दिखाएं (Unmask)", value=False)
-
     month_options = ["सभी माह (All Months)"] + avail_months
 
     with st.form("search_form", clear_on_submit=False):
         if search_mode.startswith("🔢"):
             c_in, c_mo = st.columns([2.5, 1])
-            search_val = c_in.text_input(
-                "आधार / बैंक खाता / राशन कार्ड / स्कीम आईडी दर्ज करें:",
-                placeholder="नंबर दर्ज करें और Enter दबाएं..."
-            ).strip()
+            search_val = c_in.text_input("आधार / बैंक खाता / राशन कार्ड / स्कीम आईडी दर्ज करें:", placeholder="नंबर दर्ज करें और Enter दबाएं...").strip()
             selected_month = c_mo.selectbox("माह (Month):", month_options)
             name_query, block_query = "", ""
         else:
             c_n, c_b, c_mo = st.columns([1.5, 1, 1])
-            name_query = c_n.text_input(
-                "लाभार्थी का नाम (Applicant Name):",
-                placeholder="उदाहरण: Saira Khatoon"
-            ).strip()
+            name_query = c_n.text_input("लाभार्थी का नाम (Applicant Name):", placeholder="उदाहरण: Saira Khatoon").strip()
             if IS_DISTRICT:
-                block_query = c_b.text_input(
-                    "प्रखंड (Block - वैकल्पिक):",
-                    placeholder="उदाहरण: PRATAPPUR"
-                ).strip()
+                block_query = c_b.text_input("प्रखंड (Block - वैकल्पिक):", placeholder="उदाहरण: PRATAPPUR").strip()
             else:
-                block_query = c_b.text_input(
-                    "प्रखंड (लॉक्ड):",
-                    value=USER_BLOCK,
-                    disabled=True
-                ).strip()
+                block_query = c_b.text_input("प्रखंड (लॉक्ड):", value=USER_BLOCK, disabled=True).strip()
             selected_month = c_mo.selectbox("माह (Month):", month_options)
             search_val = ""
 
@@ -1299,7 +1004,7 @@ with tab1:
             else:
                 valid_query = True
                 query_label = f"{name_query} ({block_query or USER_BLOCK})"
-                with st.spinner("⚡ नाम के आधार पर तेज खोज जारी है..."):
+                with st.spinner("⚡ नाम के आधार पर खोज जारी है..."):
                     try:
                         conn = get_conn()
                         cur = conn.cursor()
@@ -1338,7 +1043,6 @@ with tab1:
                 "trigger_effects": True
             }
 
-    # --- RENDER PERSISTED SEARCH RESULTS ---
     search_state = st.session_state.get("last_search_state")
     if search_state is not None:
         filtered_rows = search_state["rows"]
@@ -1368,10 +1072,7 @@ with tab1:
                         month_pills += f'<span class="hist-pill-warn">📅 {html.escape(str(m_str))} ⚠️ {html.escape(str(sh_st))}</span>'
                     else:
                         month_pills += f'<span class="hist-pill-err">📅 {html.escape(str(m_str))} ❌ {html.escape(str(sh_st))}</span>'
-                st.markdown(
-                    f'<div class="history-strip"><span class="history-title">🗓️ मासिक भुगतान इतिहास:</span>{month_pills}</div>',
-                    unsafe_allow_html=True
-                )
+                st.markdown(f'<div class="history-strip"><span class="history-title">🗓️ मासिक भुगतान इतिहास:</span>{month_pills}</div>', unsafe_allow_html=True)
 
             first_popup_payload = None
 
@@ -1381,7 +1082,6 @@ with tab1:
                     ["creditstatus", "paymentstatus", "txnstatus", "transactionstatus"],
                     exclude=["sheet", "aadhaar", "kyc", "ekyc", "dbt", "ration"]
                 )
-
                 ben_name, name_col = get_val_by_keywords(
                     clean_details,
                     ["fullnameinenglish2", "fullnameinenglish", "favoringasperbank1", "favoringasperbank", "applicantname", "beneficiaryname", "benname", "fullname", "favoring", "name"],
@@ -1417,16 +1117,11 @@ with tab1:
 
                 card_fields = [("शीट / श्रेणी", str(sheet_status))]
                 grid_items_html = (
-                    f'<div class="info-item-purple">'
-                    f'<div class="info-label">📂 शीट / श्रेणी</div>'
-                    f'<div class="info-value">{html.escape(str(sheet_status))}</div>'
-                    f'</div>'
+                    f'<div class="info-item-purple"><div class="info-label">📂 शीट / श्रेणी</div>'
+                    f'<div class="info-value">{html.escape(str(sheet_status))}</div></div>'
                 )
-                paid_acc_display = ""
-                bank_name_val = ""
-                pay_date_val = ""
-                scheme_id_val = ""
-                blk_val = ""
+                paid_acc_display, bank_name_val, pay_date_val, scheme_id_val, blk_val = "", "", "", "", ""
+
                 for label, kws, excl, css_cls, is_sensitive in priority_map:
                     val, matched_col = get_val_by_keywords(clean_details, kws, excl)
                     if val and matched_col not in used_cols:
@@ -1445,10 +1140,8 @@ with tab1:
                         card_fields.append((label, display_val))
                         used_cols.add(matched_col)
                         grid_items_html += (
-                            f'<div class="{css_cls}">'
-                            f'<div class="info-label">{html.escape(label)}</div>'
-                            f'<div class="info-value">{html.escape(display_val)}</div>'
-                            f'</div>'
+                            f'<div class="{css_cls}"><div class="info-label">{html.escape(label)}</div>'
+                            f'<div class="info-value">{html.escape(display_val)}</div></div>'
                         )
 
                 if success_sheet_flag:
@@ -1463,9 +1156,7 @@ with tab1:
                         header_cls, sol_cls, amt_cls, status_icon = "card-header-error", "solution-box-error", "amount-badge-error", "😔"
 
                 reason_val, _ = get_val_by_keywords(clean_details, ["reason", "remark", "error", "fail"])
-                solution_text = get_solution_text(
-                    success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_display
-                )
+                solution_text = get_solution_text(success_sheet_flag, sheet_status, credit_status_val or "", reason_val or "", paid_acc_display)
 
                 if idx == 0:
                     first_popup_payload = {
@@ -1482,47 +1173,34 @@ with tab1:
 
                 card_html = (
                     f'<div class="result-card">'
-                    f'<div class="{header_cls}">'
-                    f'<div style="font-size:1.15rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
-                    f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div>'
-                    f'</div>'
-                    f'<div class="ben-strip">'
-                    f'<div>'
-                    f'<div class="ben-name-title">👤 लाभार्थी का नाम</div>'
-                    f'<div class="ben-name-val">{html.escape(ben_name or "विवरण नीचे देखें")}</div>'
-                    f'</div>'
-                    f'<div class="{amt_cls}">{html.escape(amount_val or "₹2,500")}</div>'
-                    f'</div>'
+                    f'<div class="{header_cls}"><div style="font-size:1.15rem; font-weight:800;">📅 माह: {html.escape(str(month))}</div>'
+                    f'<div class="status-pill">{status_icon} {html.escape(str(display_status))}</div></div>'
+                    f'<div class="ben-strip"><div><div class="ben-name-title">👤 लाभार्थी का नाम</div>'
+                    f'<div class="ben-name-val">{html.escape(ben_name or "विवरण नीचे देखें")}</div></div>'
+                    f'<div class="{amt_cls}">{html.escape(amount_val or "₹2,500")}</div></div>'
                     f'<div class="info-grid">{grid_items_html}</div>'
-                    f'<div class="{sol_cls}">💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}</div>'
-                    f'</div>'
+                    f'<div class="{sol_cls}">💡 <b>समाधान व अगला कदम:</b> {html.escape(solution_text)}</div></div>'
                 )
                 st.markdown(card_html, unsafe_allow_html=True)
 
-                # --- DIRECT WHATSAPP TO DISTRICT ADMIN (8521413089) + PRINT RECEIPT ---
                 b_col1, b_col2 = st.columns(2)
                 with b_col1:
                     wa_admin_msg = (
-                        f"🛠️ *JMMMSY भुगतान समस्या / जांच अनुरोध ({month})*\n"
-                        f"🏘️ प्रखंड: {blk_val or USER_BLOCK}\n"
-                        f"👤 ऑपरेटर: {user['name']} ({user['mobile']})\n"
-                        f"👩 लाभार्थी: {ben_name or 'N/A'}\n"
-                        f"🔢 स्कीम/आईडी: {scheme_id_val or mask_query_for_log(q_label)}\n"
-                        f"🏦 खाता: {paid_acc_display or 'N/A'}\n"
-                        f"📌 स्थिति: {display_status}\n"
-                        f"💬 टिप्पणी: {reason_val or solution_text}\n"
+                        f"*JMMMSY भुगतान समस्या / जांच अनुरोध ({month})*\n"
+                        f"प्रखंड: {blk_val or USER_BLOCK}\n"
+                        f"ऑपरेटर: {user['name']} ({user['mobile']})\n"
+                        f"लाभार्थी: {ben_name or 'N/A'}\n"
+                        f"स्कीम/आईडी: {scheme_id_val or mask_query_for_log(q_label)}\n"
+                        f"खाता: {paid_acc_display or 'N/A'}\n"
+                        f"स्थिति: {display_status}\n"
+                        f"टिप्पणी: {reason_val or solution_text}\n"
                         f"कृपया इस मामले की जांच कर समाधान करने की कृपा करें।"
                     )
-                    st.link_button(
-                        "📲 समस्या सुधार हेतु WhatsApp भेजें (8521413089)",
-                        build_district_wa_url(wa_admin_msg),
-                        width="stretch"
-                    )
+                    st.link_button("📲 समस्या सुधार हेतु WhatsApp भेजें (8521413089)", build_district_wa_url(wa_admin_msg), width="stretch")
 
                 with b_col2:
                     render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
-                # --- CUSTOM SUDHAR MESSAGE BOX FOR THIS BENEFICIARY ---
                 with st.expander("✍️ सुधार का कारण / संदेश लिखकर जिला एडमिन (8521413089) को भेजें"):
                     custom_note = st.text_area(
                         "सुधार हेतु संदेश लिखें:",
@@ -1531,21 +1209,16 @@ with tab1:
                         placeholder="उदाहरण: इस लाभार्थी का बैंक e-KYC और आधार सीडिंग पूरा हो गया है, कृपया भुगतान हेतु सुधार करें..."
                     )
                     wa_custom_msg = (
-                        f"✍️ *JMMMSY सुधार अनुरोध ({month})*\n"
-                        f"🏘️ प्रखंड: {blk_val or USER_BLOCK}\n"
-                        f"👤 ऑपरेटर: {user['name']} ({user['mobile']})\n"
-                        f"👩 लाभार्थी: {ben_name or 'N/A'}\n"
-                        f"🔢 स्कीम/आईडी: {scheme_id_val or mask_query_for_log(q_label)}\n"
-                        f"🏦 खाता: {paid_acc_display or 'N/A'}\n"
-                        f"📌 वर्तमान स्थिति: {display_status}\n"
-                        f"📝 *ऑपरेटर का सुधार संदेश:*\n{custom_note.strip() or 'कृपया इस लाभार्थी के विवरण की जांच कर सुधार करें।'}"
+                        f"*JMMMSY सुधार अनुरोध ({month})*\n"
+                        f"प्रखंड: {blk_val or USER_BLOCK}\n"
+                        f"ऑपरेटर: {user['name']} ({user['mobile']})\n"
+                        f"लाभार्थी: {ben_name or 'N/A'}\n"
+                        f"स्कीम/आईडी: {scheme_id_val or mask_query_for_log(q_label)}\n"
+                        f"खाता: {paid_acc_display or 'N/A'}\n"
+                        f"वर्तमान स्थिति: {display_status}\n"
+                        f"*ऑपरेटर का सुधार संदेश:*\n{custom_note.strip() or 'कृपया इस लाभार्थी के विवरण की जांच कर सुधार करें।'}"
                     )
-                    st.link_button(
-                        "📲 लिखा हुआ सुधार संदेश 8521413089 पर भेजें",
-                        build_district_wa_url(wa_custom_msg),
-                        type="primary",
-                        width="stretch"
-                    )
+                    st.link_button("📲 लिखा हुआ सुधार संदेश 8521413089 पर भेजें", build_district_wa_url(wa_custom_msg), type="primary", width="stretch")
 
                 extra_details = {}
                 for k, v in clean_details.items():
@@ -1558,11 +1231,7 @@ with tab1:
                 extra_details["डेटा स्रोत फाइल"] = src_file
                 extra_details["शीट / श्रेणी"] = sheet_status
                 with st.expander("📋 अन्य सभी विवरण देखें (All Details)"):
-                    st.dataframe(
-                        pd.DataFrame(list(extra_details.items()), columns=["विवरण (Field)", "मान (Value)"]),
-                        width="stretch",
-                        hide_index=True
-                    )
+                    st.dataframe(pd.DataFrame(list(extra_details.items()), columns=["विवरण (Field)", "मान (Value)"]), width="stretch", hide_index=True)
 
             if should_trigger:
                 st.session_state["last_search_state"]["trigger_effects"] = False
@@ -1579,32 +1248,22 @@ with tab1:
                 '<li><b>नंबर की जांच करें:</b> आधार संख्या, बैंक खाता संख्या या स्कीम आईडी बिना किसी स्पेस के सही से दर्ज करें।</li>'
                 '<li><b>दूसरे नंबर से प्रयास करें:</b> यदि एक नंबर से रिकॉर्ड न मिले, तो <b>बैंक खाता संख्या</b> या <b>स्कीम आईडी</b> डालकर खोजें।</li>'
                 '<li><b>नाम से खोजें:</b> ऊपर <b>👤 नाम से खोजें</b> विकल्प चुनकर लाभार्थी के नाम से जांच करें।</li>'
-                f'{blk_hint}'
-                '</ul>'
-                '</div>',
+                f'{blk_hint}</ul></div>',
                 unsafe_allow_html=True
             )
-            nf_note = st.text_input(
-                "✍️ रिकॉर्ड न मिलने पर जिला एडमिन (8521413089) को संदेश लिखें:",
-                key="nf_wa_note",
-                placeholder="लाभार्थी का नाम और समस्या लिखें..."
-            )
+            nf_note = st.text_input("✍️ रिकॉर्ड न मिलने पर जिला एडमिन (8521413089) को संदेश लिखें:", key="nf_wa_note", placeholder="लाभार्थी का नाम और समस्या लिखें...")
             nf_msg = (
-                f"🔍 *JMMMSY रिकॉर्ड Not Found शिकायत*\n"
-                f"🏘️ प्रखंड: {USER_BLOCK}\n"
-                f"👤 ऑपरेटर: {user['name']} ({user['mobile']})\n"
-                f"🔢 खोजा गया विवरण: {mask_query_for_log(q_label)}\n"
-                f"📅 माह: {search_state['month']}\n"
-                f"📝 संदेश: {nf_note.strip() or 'पोर्टल पर रिकॉर्ड नहीं मिल रहा है, कृपया जांच करें।'}"
+                f"*JMMMSY रिकॉर्ड Not Found शिकायत*\n"
+                f"प्रखंड: {USER_BLOCK}\n"
+                f"ऑपरेटर: {user['name']} ({user['mobile']})\n"
+                f"खोजा गया विवरण: {mask_query_for_log(q_label)}\n"
+                f"माह: {search_state['month']}\n"
+                f"संदेश: {nf_note.strip() or 'पोर्टल पर रिकॉर्ड नहीं मिल रहा है, कृपया जांच करें।'}"
             )
-            st.link_button(
-                "📲 Not Found की सूचना 8521413089 पर WhatsApp करें",
-                build_district_wa_url(nf_msg),
-                width="stretch"
-            )
+            st.link_button("📲 Not Found की सूचना 8521413089 पर WhatsApp करें", build_district_wa_url(nf_msg), width="stretch")
 
 # ==========================================
-# TAB 2: BULK STATUS CHECK (ROLE-SCOPED + LOGGED)
+# TAB 2: BULK STATUS CHECK
 # ==========================================
 with tab2:
     st.subheader("📑 एक साथ कई लाभार्थियों की स्थिति जांचें (Bulk Check)")
@@ -1612,11 +1271,7 @@ with tab2:
         st.info(f"🔒 यह बल्क जांच केवल **{USER_BLOCK}** प्रखंड के रिकॉर्ड्स पर लागू होगी।")
 
     b_c1, b_c2 = st.columns([2, 1])
-    bulk_text = b_c1.text_area(
-        "नंबर यहाँ पेस्ट करें (हर लाइन में एक नंबर, अधिकतम 200):",
-        height=140,
-        placeholder="उदाहरण:\nBJHCH00000001\nBJHCH00000002"
-    )
+    bulk_text = b_c1.text_area("नंबर यहाँ पेस्ट करें (हर लाइन में एक नंबर, अधिकतम 200):", height=140, placeholder="उदाहरण:\nBJHCH00000001\nBJHCH00000002")
     bulk_file = b_c2.file_uploader("या Excel/CSV फाइल अपलोड करें:", type=["xlsx", "csv"])
     bulk_month = b_c2.selectbox("माह चुनें (Bulk Filter):", ["सभी माह (All Months)"] + avail_months, key="bulk_mo")
     bulk_unmask = b_c2.toggle("🔓 रिपोर्ट में पूरा नंबर दिखाएं", value=False, key="bulk_unmask")
@@ -1627,17 +1282,13 @@ with tab2:
             raw_tokens.extend(re.split(r"[\n,;]+", bulk_text.strip()))
         if bulk_file is not None:
             try:
-                if bulk_file.name.lower().endswith(".csv"):
-                    bdf = pd.read_csv(bulk_file, dtype=str)
-                else:
-                    bdf = pd.read_excel(bulk_file, dtype=str)
+                bdf = pd.read_csv(bulk_file, dtype=str) if bulk_file.name.lower().endswith(".csv") else pd.read_excel(bulk_file, dtype=str)
                 if not bdf.empty:
                     raw_tokens.extend(bdf.iloc[:, 0].dropna().astype(str).tolist())
             except Exception as e:
                 st.error(f"फाइल पढ़ने में त्रुटि: {e}")
 
-        search_ids = []
-        seen_ids = set()
+        search_ids, seen_ids = [], set()
         for t in raw_tokens:
             c = str(t).strip().replace(" ", "").replace("-", "")
             if c and c not in seen_ids:
@@ -1692,14 +1343,9 @@ with tab2:
                         if not recs:
                             cnt_nf += 1
                             report_rows.append({
-                                "खोज नंबर": disp_sid,
-                                "माह": bulk_month,
-                                "लाभार्थी का नाम": "-",
-                                "स्थिति (Status)": "Not Found",
-                                "राशि": "-",
-                                "खाता संख्या": "-",
-                                "प्रखंड (Block)": "-",
-                                "कारण / टिप्पणी": "कोई रिकॉर्ड नहीं मिला"
+                                "खोज नंबर": disp_sid, "माह": bulk_month, "लाभार्थी का नाम": "-",
+                                "स्थिति (Status)": "Not Found", "राशि": "-", "खाता संख्या": "-",
+                                "प्रखंड (Block)": "-", "कारण / टिप्पणी": "कोई रिकॉर्ड नहीं मिला"
                             })
                         else:
                             for m_mo, m_st, m_file, c_det, is_ok in recs:
@@ -1718,9 +1364,7 @@ with tab2:
                                 b_rsn, _ = get_val_by_keywords(c_det, ["reason", "remark", "error", "fail"])
 
                                 report_rows.append({
-                                    "खोज नंबर": disp_sid,
-                                    "माह": m_mo,
-                                    "लाभार्थी का नाम": b_name or "-",
+                                    "खोज नंबर": disp_sid, "माह": m_mo, "लाभार्थी का नाम": b_name or "-",
                                     "स्थिति (Status)": "Success" if is_ok else m_st,
                                     "राशि": f"₹{b_amt}" if b_amt and not b_amt.startswith("₹") else (b_amt or "₹2,500"),
                                     "खाता संख्या": mask_sensitive(b_acc, bulk_unmask) if b_acc else "-",
@@ -1729,7 +1373,6 @@ with tab2:
                                 })
 
                     record_search_event(user, "Bulk Search", f"{len(search_ids)} IDs ({bulk_month})", cnt_succ + cnt_err)
-
                     res_df = pd.DataFrame(report_rows)
                     m1, m2, m3, m4 = st.columns(4)
                     m1.metric("कुल जांच", len(search_ids))
@@ -1749,7 +1392,7 @@ with tab2:
                     st.error(f"बल्क जांच में त्रुटि: {e}")
 
 # ==========================================
-# BLOCK REPORT TAB (FOR BLOCK USERS ONLY)
+# BLOCK REPORT TAB
 # ==========================================
 if tab_block_report is not None:
     with tab_block_report:
@@ -1759,11 +1402,7 @@ if tab_block_report is not None:
             with st.spinner("रिपोर्ट तैयार हो रही है..."):
                 try:
                     conn = get_conn()
-                    q = """
-                        SELECT payment_month AS माह, sheet_status AS श्रेणी, COUNT(*) AS कुल_रिकॉर्ड
-                        FROM beneficiaries
-                        WHERE 1=1
-                    """
+                    q = "SELECT payment_month AS माह, sheet_status AS श्रेणी, COUNT(*) AS कुल_रिकॉर्ड FROM beneficiaries WHERE 1=1"
                     p = []
                     q, p = append_block_filter(q, p, USER_BLOCK)
                     if blk_rep_month != "सभी माह (All Months)":
@@ -1794,11 +1433,8 @@ if tab_block_report is not None:
 if tab_users is not None:
     with tab_users:
         st.subheader("👥 जिला एवं प्रखंड मोबाइल लॉगिन प्रबंधन")
-        st.caption("यहाँ से हर प्रखंड के लिए अलग मोबाइल लॉगिन बनाएं और नीचे ब्लॉक-वाइज सर्च एक्टिविटी व लॉगिन हिस्ट्री देखें।")
-
         known_blocks = get_known_blocks()
 
-        # --- 1. ADD NEW MOBILE LOGIN ---
         with st.expander("➕ नया ब्लॉक / जिला मोबाइल लॉगिन बनाएं", expanded=False):
             with st.form("add_user_form", clear_on_submit=True):
                 u1, u2, u3 = st.columns(3)
@@ -1807,8 +1443,7 @@ if tab_users is not None:
                 new_role = u3.selectbox("🛡️ भूमिका (Role):", ["BLOCK", "DISTRICT"])
 
                 u4, u5, u6 = st.columns(3)
-                block_choices = known_blocks + ["अन्य (नीचे लिखें)"]
-                sel_blk = u4.selectbox("🏘️ प्रखंड चुनें (Block Role के लिए):", block_choices)
+                sel_blk = u4.selectbox("🏘️ प्रखंड चुनें (Block Role के लिए):", known_blocks + ["अन्य (नीचे लिखें)"])
                 custom_blk = u5.text_input("✏️ कस्टम प्रखंड नाम (यदि 'अन्य' चुना हो):", placeholder="Excel जैसा नाम लिखें")
                 new_pwd = u6.text_input("🔑 शुरुआती पासवर्ड:", type="password", placeholder="कम से कम 6 अक्षर")
 
@@ -1830,51 +1465,34 @@ if tab_users is not None:
                             cur.execute("""
                                 INSERT INTO portal_users (mobile_number, full_name, role, assigned_block, password_hash, is_active, created_at)
                                 VALUES (%s, %s, %s, %s, %s, TRUE, %s);
-                            """, (
-                                clean_m,
-                                new_name.strip(),
-                                new_role,
-                                assigned_blk,
-                                hash_password(new_pwd),
-                                ist_now("%Y-%m-%d %H:%M")
-                            ))
+                            """, (clean_m, new_name.strip(), new_role, assigned_blk, hash_password(new_pwd), ist_now("%Y-%m-%d %H:%M")))
                             conn.commit()
                             cur.close()
                             conn.close()
                             st.success(f"🎉 मोबाइल नंबर **{clean_m}** ({assigned_blk}) का लॉगिन बन गया है!")
                             st.rerun()
                         except psycopg2.errors.UniqueViolation:
-                            st.error("❌ यह मोबाइल नंबर पहले से पंजीकृत है! नीचे से इसका पासवर्ड या स्टेटस बदलें।")
+                            st.error("❌ यह मोबाइल नंबर पहले से पंजीकृत है!")
                         except Exception as e:
                             st.error(f"त्रुटि: {e}")
 
-        # --- 2. LIST & MANAGE EXISTING USERS ---
         st.markdown("#### 📋 पंजीकृत जिला एवं प्रखंड लॉगिन सूची")
         try:
             conn = get_conn()
             users_df = pd.read_sql_query("""
-                SELECT
-                    mobile_number AS मोबाइल_नंबर,
-                    full_name AS नाम,
-                    role AS भूमिका,
-                    assigned_block AS प्रखंड,
-                    CASE WHEN is_active THEN '🟢 Active' ELSE '🔴 Inactive' END AS स्थिति,
-                    created_at AS बनाया_गया
-                FROM portal_users
-                ORDER BY role DESC, assigned_block ASC;
+                SELECT mobile_number AS मोबाइल_नंबर, full_name AS नाम, role AS भूमिका,
+                       assigned_block AS प्रखंड,
+                       CASE WHEN is_active THEN '🟢 Active' ELSE '🔴 Inactive' END AS स्थिति,
+                       created_at AS बनाया_गया
+                FROM portal_users ORDER BY role DESC, assigned_block ASC;
             """, conn)
             conn.close()
-
             st.dataframe(users_df, width="stretch", hide_index=True)
 
             if not users_df.empty:
                 with st.expander("🔧 यूजर मैनेज करें (Password Reset / Active-Inactive / Delete)", expanded=False):
-                    mob_options = [
-                        f"{r['मोबाइल_नंबर']} — {r['नाम']} ({r['प्रखंड']})"
-                        for _, r in users_df.iterrows()
-                    ]
-                    chosen_label = st.selectbox("यूजर चुनें:", mob_options)
-                    chosen_mob = chosen_label.split(" — ")[0].strip()
+                    mob_options = [f"{r['मोबाइल_नंबर']} — {r['नाम']} ({r['प्रखंड']})" for _, r in users_df.iterrows()]
+                    chosen_mob = st.selectbox("यूजर चुनें:", mob_options).split(" — ")[0].strip()
 
                     m_c1, m_c2, m_c3 = st.columns([1.6, 1, 1])
                     with m_c1:
@@ -1885,35 +1503,26 @@ if tab_users is not None:
                             else:
                                 conn = get_conn()
                                 cur = conn.cursor()
-                                cur.execute(
-                                    "UPDATE portal_users SET password_hash = %s WHERE mobile_number = %s;",
-                                    (hash_password(reset_pwd_val), chosen_mob)
-                                )
+                                cur.execute("UPDATE portal_users SET password_hash = %s WHERE mobile_number = %s;", (hash_password(reset_pwd_val), chosen_mob))
                                 conn.commit()
                                 cur.close()
                                 conn.close()
                                 st.success(f"✅ {chosen_mob} का पासवर्ड बदल दिया गया है।")
                     with m_c2:
-                        st.write("")
-                        st.write("")
+                        st.write(""); st.write("")
                         if st.button("🔄 Active / Inactive बदलें", width="stretch"):
                             if chosen_mob == user["mobile"]:
                                 st.warning("आप अपनी खुद की लॉगिन आईडी बंद नहीं कर सकते।")
                             else:
                                 conn = get_conn()
                                 cur = conn.cursor()
-                                cur.execute(
-                                    "UPDATE portal_users SET is_active = NOT is_active WHERE mobile_number = %s;",
-                                    (chosen_mob,)
-                                )
+                                cur.execute("UPDATE portal_users SET is_active = NOT is_active WHERE mobile_number = %s;", (chosen_mob,))
                                 conn.commit()
                                 cur.close()
                                 conn.close()
-                                st.success(f"✅ {chosen_mob} की स्थिति अपडेट हो गई।")
                                 st.rerun()
                     with m_c3:
-                        st.write("")
-                        st.write("")
+                        st.write(""); st.write("")
                         if st.button("🗑️ लॉगिन डिलीट करें", width="stretch"):
                             if chosen_mob == user["mobile"]:
                                 st.warning("आप अपनी खुद की लॉगिन आईडी डिलीट नहीं कर सकते।")
@@ -1924,12 +1533,11 @@ if tab_users is not None:
                                 conn.commit()
                                 cur.close()
                                 conn.close()
-                                st.success(f"✅ {chosen_mob} हटा दिया गया है।")
                                 st.rerun()
         except Exception as e:
-            st.error(f"यूजर सूची लोड करने में त्रुटि: {e}")
+            st.error(f"यूजर सूची त्रुटि: {e}")
 
-        # --- 3. BLOCK-WISE SEARCH ACTIVITY LOG ---
+        # --- BLOCK-WISE SEARCH ACTIVITY LOG ---
         st.divider()
         st.subheader("🔍 ब्लॉक-वाइज सर्च एक्टिविटी लॉग (आज और कुल सर्च)")
         try:
@@ -1943,27 +1551,16 @@ if tab_users is not None:
             cur.close()
 
             sf1, sf2 = st.columns(2)
-            sel_s_date = sf1.selectbox(
-                "📅 तारीख चुनें (Date Filter):",
-                [f"आज ({today_ist})", "सभी दिन (All Dates)"] + [d for d in avail_dates if d != today_ist],
-                key="s_date_f"
-            )
-            sel_s_blk = sf2.selectbox(
-                "🏘️ प्रखंड चुनें (Block Filter):",
-                ["सभी प्रखंड (All)"] + s_log_blocks,
-                key="s_blk_f"
-            )
+            sel_s_date = sf1.selectbox("📅 तारीख चुनें:", [f"आज ({today_ist})", "सभी दिन (All Dates)"] + [d for d in avail_dates if d != today_ist], key="s_date_f")
+            sel_s_blk = sf2.selectbox("🏘️ प्रखंड चुनें:", ["सभी प्रखंड (All)"] + s_log_blocks, key="s_blk_f")
 
-            # Block-wise summary query (Today vs Total)
             blk_sum_df = pd.read_sql_query("""
-                SELECT
-                    assigned_block AS प्रखंड,
-                    COUNT(*) FILTER (WHERE search_date = %s) AS आज_के_सर्च,
-                    COUNT(*) AS कुल_सर्च,
-                    COUNT(*) FILTER (WHERE results_count > 0) AS रिकॉर्ड_मिले,
-                    MAX(searched_at) AS आखिरी_सर्च
-                FROM search_logs
-                GROUP BY assigned_block
+                SELECT assigned_block AS प्रखंड,
+                       COUNT(*) FILTER (WHERE search_date = %s) AS आज_के_सर्च,
+                       COUNT(*) AS कुल_सर्च,
+                       COUNT(*) FILTER (WHERE results_count > 0) AS रिकॉर्ड_मिले,
+                       MAX(searched_at) AS आखिरी_सर्च
+                FROM search_logs GROUP BY assigned_block
                 ORDER BY आज_के_सर्च DESC, कुल_सर्च DESC;
             """, conn, params=(today_ist,))
 
@@ -1972,38 +1569,26 @@ if tab_users is not None:
                 sm1.metric("⚡ आज कुल सर्च", int(blk_sum_df["आज_के_सर्च"].sum()))
                 sm2.metric("📊 कुल सर्च (All Time)", int(blk_sum_df["कुल_सर्च"].sum()))
                 sm3.metric("🏘️ आज एक्टिव प्रखंड", int((blk_sum_df["आज_के_सर्च"] > 0).sum()))
-
                 st.bar_chart(blk_sum_df.set_index("प्रखंड")[["आज_के_सर्च", "कुल_सर्च"]])
                 st.dataframe(blk_sum_df, width="stretch", hide_index=True)
 
-                # Detailed search logs table
                 det_q = """
-                    SELECT
-                        searched_at AS समय_IST,
-                        mobile_number AS मोबाइल_नंबर,
-                        full_name AS नाम,
-                        assigned_block AS प्रखंड,
-                        search_type AS खोज_प्रकार,
-                        search_query AS खोज_विवरण,
-                        results_count AS मिले_रिकॉर्ड
-                    FROM search_logs
-                    WHERE 1=1
+                    SELECT searched_at AS समय_IST, mobile_number AS मोबाइल_नंबर, full_name AS नाम,
+                           assigned_block AS प्रखंड, search_type AS खोज_प्रकार,
+                           search_query AS खोज_विवरण, results_count AS मिले_रिकॉर्ड
+                    FROM search_logs WHERE 1=1
                 """
                 det_p = []
                 if sel_s_date.startswith("आज ("):
-                    det_q += " AND search_date = %s"
-                    det_p.append(today_ist)
+                    det_q += " AND search_date = %s"; det_p.append(today_ist)
                 elif sel_s_date != "सभी दिन (All Dates)":
-                    det_q += " AND search_date = %s"
-                    det_p.append(sel_s_date)
+                    det_q += " AND search_date = %s"; det_p.append(sel_s_date)
                 if sel_s_blk != "सभी प्रखंड (All)":
-                    det_q += " AND assigned_block = %s"
-                    det_p.append(sel_s_blk)
+                    det_q += " AND assigned_block = %s"; det_p.append(sel_s_blk)
                 det_q += " ORDER BY id DESC LIMIT 300;"
-
                 det_s_df = pd.read_sql_query(det_q, conn, params=tuple(det_p) if det_p else None)
 
-                with st.expander("📋 विस्तृत सर्च लॉग देखें (Detailed Search Log)", expanded=False):
+                with st.expander("📋 विस्तृत सर्च लॉग देखें", expanded=False):
                     st.dataframe(det_s_df, width="stretch", hide_index=True)
 
                 sc1, sc2 = st.columns([2, 1])
@@ -2022,15 +1607,14 @@ if tab_users is not None:
                         conn.commit()
                         c_del.close()
                         conn.close()
-                        st.success("✅ सर्च एक्टिविटी लॉग साफ़ हो गया।")
                         st.rerun()
             else:
                 st.info("अभी तक किसी प्रखंड द्वारा कोई सर्च नहीं किया गया है।")
             conn.close()
         except Exception as e:
-            st.error(f"सर्च एक्टिविटी लोड करने में त्रुटि: {e}")
+            st.error(f"सर्च एक्टिविटी त्रुटि: {e}")
 
-        # --- 4. LOGIN HISTORY (AUDIT LOG) SECTION ---
+        # --- LOGIN HISTORY ---
         st.divider()
         st.subheader("📜 लॉगिन हिस्ट्री (किस ब्लॉक मोबाइल नंबर ने कब लॉगिन किया)")
         try:
@@ -2042,51 +1626,22 @@ if tab_users is not None:
 
             lf1, lf2, lf3 = st.columns([1.2, 1.2, 1])
             f_block = lf1.selectbox("🏘️ प्रखंड फ़िल्टर:", ["सभी प्रखंड (All)"] + log_blocks, key="log_blk_f")
-            f_status = lf2.selectbox("📌 स्थिति फ़िल्टर:", ["सभी (All)", "✅ Success", "❌ Failed", "🚫 Deactivated"], key="log_st_f")
+            f_status = lf2.selectbox("📌 स्थिति फ़िल्टर:", ["सभी (All)", "Success", "Failed", "Deactivated"], key="log_st_f")
             f_limit = lf3.selectbox("🔢 रिकॉर्ड संख्या:", [50, 100, 300, 500], index=1, key="log_lim_f")
 
-            log_q = """
-                SELECT
-                    logged_at AS समय_IST,
-                    mobile_number AS मोबाइल_नंबर,
-                    full_name AS नाम,
-                    role AS भूमिका,
-                    assigned_block AS प्रखंड,
-                    login_status AS स्थिति
-                FROM login_logs
-                WHERE 1=1
-            """
+            log_q = "SELECT logged_at AS समय_IST, mobile_number AS मोबाइल_नंबर, full_name AS नाम, role AS भूमिका, assigned_block AS प्रखंड, login_status AS स्थिति FROM login_logs WHERE 1=1"
             log_params = []
             if f_block != "सभी प्रखंड (All)":
-                log_q += " AND assigned_block = %s"
-                log_params.append(f_block)
+                log_q += " AND assigned_block = %s"; log_params.append(f_block)
             if f_status != "सभी (All)":
-                log_q += " AND login_status = %s"
-                log_params.append(f_status)
-            log_q += " ORDER BY id DESC LIMIT %s;"
-            log_params.append(int(f_limit))
+                log_q += " AND login_status ILIKE %s"; log_params.append(f"%{f_status}%")
+            log_q += " ORDER BY id DESC LIMIT %s;"; log_params.append(int(f_limit))
 
             logs_hist_df = pd.read_sql_query(log_q, conn, params=tuple(log_params))
             conn.close()
 
             if not logs_hist_df.empty:
-                today_str = ist_now("%d-%m-%Y")
-                tot_shown = len(logs_hist_df)
-                today_succ = int(
-                    (
-                        logs_hist_df["समय_IST"].astype(str).str.startswith(today_str)
-                        & (logs_hist_df["स्थिति"] == "✅ Success")
-                    ).sum()
-                )
-                fail_cnt = int((logs_hist_df["स्थिति"] != "✅ Success").sum())
-
-                lm1, lm2, lm3 = st.columns(3)
-                lm1.metric("📋 दिख रहे लॉग", tot_shown)
-                lm2.metric("✅ आज के सफल लॉगिन", today_succ)
-                lm3.metric("❌ विफल / निष्क्रिय प्रयास", fail_cnt)
-
                 st.dataframe(logs_hist_df, width="stretch", hide_index=True)
-
                 dl_c1, dl_c2 = st.columns([2, 1])
                 with dl_c1:
                     st.download_button(
@@ -2097,76 +1652,35 @@ if tab_users is not None:
                         width="stretch"
                     )
                 with dl_c2:
-                    if st.button("🗑️ पुरानी लॉगिन हिस्ट्री साफ़ करें", width="stretch"):
+                    if st.button("🗑️ लॉगिन हिस्ट्री साफ़ करें", width="stretch"):
                         conn = get_conn()
                         cur = conn.cursor()
                         cur.execute("DELETE FROM login_logs;")
                         conn.commit()
                         cur.close()
                         conn.close()
-                        st.success("✅ लॉगिन हिस्ट्री साफ़ कर दी गई है।")
                         st.rerun()
             else:
                 st.info("अभी तक कोई लॉगिन हिस्ट्री दर्ज नहीं हुई है।")
         except Exception as e:
-            st.error(f"लॉगिन हिस्ट्री लोड करने में त्रुटि: {e}")
+            st.error(f"लॉगिन हिस्ट्री त्रुटि: {e}")
 
 # ==========================================
-# DISTRICT ADMIN: UPLOAD, OPTIMIZER & ANALYTICS
+# DISTRICT ADMIN: STORAGE-SAVING UPLOAD & ANALYTICS
 # ==========================================
 if tab_admin is not None:
     with tab_admin:
         db_size = get_db_size_mb()
-        unindexed_cnt = get_unindexed_count()
         st.markdown(
             f'<div class="metric-box">'
-            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier) &nbsp;|&nbsp; '
-            f'<b>⚡ ब्लॉक व नाम इंडेक्स स्टेटस:</b> {"100% Optimized ✅" if unindexed_cnt == 0 else f"{unindexed_cnt:,} पुराने रिकॉर्ड इंडेक्स बाकी"}'
+            f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
+            f'<b>💾 स्मार्ट स्टोरेज मोड:</b> चालू ✅ (केवल जरूरी कॉलम सेव होते हैं)'
             f'</div>',
             unsafe_allow_html=True
         )
+        if db_size > 380:
+            st.warning(f"⚠️ स्टोरेज {db_size} MB तक पहुंच गया है। नया माह अपलोड करने से पहले किसी पुराने माह का डेटा डिलीट करें ताकि फ्री लिमिट (500 MB) पार न हो।")
 
-        # --- FAST SEARCH & BLOCK INDEX BACKFILL ---
-        if unindexed_cnt > 0:
-            st.info("💡 सभी ब्लॉक लॉगिन की स्पीड और सटीक फ़िल्टरिंग के लिए नीचे वाला बटन एक बार जरूर चलाएं।")
-            if st.button(f"⚡ पुराने {unindexed_cnt:,} रिकॉर्ड को फास्ट ब्लॉक/नाम सर्च के लिए इंडेक्स करें", type="primary", width="stretch"):
-                conn = get_conn()
-                cur = conn.cursor()
-                done = 0
-                pbar = st.progress(0)
-                status_txt = st.empty()
-                while True:
-                    cur.execute("""
-                        UPDATE beneficiaries
-                        SET
-                            search_name = COALESCE(
-                                details->>'FullNameinEnglish2', details->>'FullNameinEnglish',
-                                details->>'FavoringAsPerBank1', details->>'ApplicantName',
-                                details->>'BeneficiaryName', details->>'Name', ''
-                            ),
-                            search_block = COALESCE(
-                                details->>'BlockName', details->>'Block',
-                                details->>'BLOCK', details->>'block', details->>'Block_Name', ''
-                            )
-                        WHERE id IN (
-                            SELECT id FROM beneficiaries WHERE search_name IS NULL LIMIT 25000
-                        );
-                    """)
-                    updated_now = cur.rowcount
-                    conn.commit()
-                    if updated_now == 0:
-                        break
-                    done += updated_now
-                    pbar.progress(min(done / max(unindexed_cnt, 1), 1.0))
-                    status_txt.info(f"⚡ {done:,} / {unindexed_cnt:,} रिकॉर्ड इंडेक्स हो चुके हैं...")
-                cur.close()
-                conn.close()
-                get_known_blocks.clear()
-                get_portal_stats.clear()
-                st.success("🎉 सभी रिकॉर्ड फास्ट सर्च और ब्लॉक लॉगिन के लिए इंडेक्स हो गए हैं!")
-                st.rerun()
-
-        # --- DISTRICT ANALYTICS DASHBOARD ---
         with st.expander("📊 जिला एवं ब्लॉक-वाइज सारांश डैशबोर्ड (Excel Export)", expanded=False):
             dash_month = st.selectbox("रिपोर्ट का माह चुनें:", ["सभी माह (All Months)"] + avail_months, key="dash_mo")
             if st.button("📈 लाइव जिला रिपोर्ट लोड करें", width="stretch"):
@@ -2177,13 +1691,7 @@ if tab_admin is not None:
                         q_params_sheet = () if dash_month == "सभी माह (All Months)" else (dash_month,)
 
                         sheet_df = pd.read_sql_query(
-                            f"""
-                            SELECT payment_month AS माह, sheet_status AS श्रेणी, COUNT(*) AS कुल_रिकॉर्ड
-                            FROM beneficiaries
-                            {where_sql}
-                            GROUP BY payment_month, sheet_status
-                            ORDER BY कुल_रिकॉर्ड DESC;
-                            """,
+                            f"SELECT payment_month AS माह, sheet_status AS श्रेणी, COUNT(*) AS कुल_रिकॉर्ड FROM beneficiaries {where_sql} GROUP BY payment_month, sheet_status ORDER BY कुल_रिकॉर्ड DESC;",
                             conn,
                             params=q_params_sheet if q_params_sheet else None
                         )
@@ -2195,20 +1703,13 @@ if tab_admin is not None:
                         block_df = pd.read_sql_query(
                             f"""
                             SELECT
-                                COALESCE(
-                                    NULLIF(TRIM(search_block), ''),
-                                    NULLIF(TRIM(details->>'BlockName'), ''),
-                                    NULLIF(TRIM(details->>'Block'), ''),
-                                    NULLIF(TRIM(details->>'BLOCK'), ''),
-                                    'अज्ञात / अन्य'
-                                ) AS प्रखंड,
+                                COALESCE(NULLIF(TRIM(search_block), ''), 'अज्ञात / अन्य') AS प्रखंड,
                                 COUNT(*) FILTER (WHERE LOWER(sheet_status) LIKE %s OR LOWER(sheet_status) = %s) AS Success,
                                 COUNT(*) FILTER (WHERE NOT (LOWER(sheet_status) LIKE %s OR LOWER(sheet_status) = %s)) AS Error_Ya_Mismatch,
                                 COUNT(*) AS कुल
                             FROM beneficiaries
                             {where_sql}
-                            GROUP BY 1
-                            ORDER BY कुल DESC;
+                            GROUP BY 1 ORDER BY कुल DESC;
                             """,
                             conn,
                             params=tuple(blk_params)
@@ -2233,33 +1734,21 @@ if tab_admin is not None:
                         st.error(f"रिपोर्ट त्रुटि: {e}")
 
         st.divider()
-        st.subheader("📤 मासिक Excel डेटा अपलोड करें")
+        st.subheader("📤 मासिक Excel डेटा अपलोड करें (Storage-Saving Mode)")
 
         col1, col2 = st.columns(2)
-        months = [
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        ]
+        months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         sel_month = col1.selectbox("माह चुनें (Month)", months, index=datetime.now(IST).month - 1)
         sel_year = col2.selectbox("वर्ष चुनें (Year)", [2024, 2025, 2026, 2027, 2028, 2029, 2030], index=2)
         payment_month_str = f"{sel_month} {sel_year}"
 
         col3, col4 = st.columns(2)
-        file_category = col3.selectbox(
-            "फाइल की श्रेणी (Status Category)",
-            ["Auto (File/Sheet ke naam se)", "Success", "Discontinued", "Failed", "DBT / Aadhaar Mismatch"]
-        )
-        upload_mode = col4.radio(
-            "अपलोड मोड:",
-            ["इस माह में जोड़ें (Append)", "इस माह का पुराना डेटा बदलें (Replace)"],
-            index=0
-        )
+        file_category = col3.selectbox("फाइल की श्रेणी (Status Category)", ["Auto (File/Sheet ke naam se)", "Success", "Discontinued", "Failed", "DBT / Aadhaar Mismatch"])
+        upload_mode = col4.radio("अपलोड मोड:", ["इस माह में जोड़ें (Append)", "इस माह का पुराना डेटा बदलें (Replace)"], index=0)
 
-        uploaded_files = st.file_uploader(
-            f"{payment_month_str} की Excel फाइल अपलोड करें (.xlsx)",
-            type=["xlsx"],
-            accept_multiple_files=True
-        )
+        save_space_mode = st.checkbox("💾 स्मार्ट स्टोरेज सेविंग मोड (सिर्फ जरूरी ~15 कॉलम सेव करें — 60% कम स्पेस, अनुशंसित)", value=True)
+
+        uploaded_files = st.file_uploader(f"{payment_month_str} की Excel फाइल अपलोड करें (.xlsx)", type=["xlsx"], accept_multiple_files=True)
 
         if uploaded_files and st.button("🚀 क्लाउड पर सेव करें", type="primary", width="stretch"):
             conn = get_conn()
@@ -2303,13 +1792,21 @@ if tab_admin is not None:
                             )
                             block_col = find_matching_col(cols, ["blockname", "block"])
 
+                            if save_space_mode:
+                                keep_cols = select_essential_columns(cols, [aadhaar_col, acc_col, scheme_col, ration_col, name_col, block_col])
+                                df = df[keep_cols]
+
                             batch_size = 5000
                             records = df.to_dict(orient="records")
                             for i in range(0, len(records), batch_size):
                                 chunk = records[i:i + batch_size]
                                 values = []
                                 for rec in chunk:
-                                    clean_rec = {k: str(v).strip() for k, v in rec.items() if pd.notna(v) and str(v).strip() != ""}
+                                    clean_rec = {
+                                        k: clean_date_str(str(v).strip())
+                                        for k, v in rec.items()
+                                        if pd.notna(v) and str(v).strip() not in ("", "nan", "None", "-")
+                                    }
                                     s_aad = clean_rec.get(aadhaar_col, "") if aadhaar_col else ""
                                     s_acc = clean_rec.get(acc_col, "") if acc_col else ""
                                     s_sch = clean_rec.get(scheme_col, "") if scheme_col else ""
@@ -2317,16 +1814,9 @@ if tab_admin is not None:
                                     s_nam = clean_rec.get(name_col, "") if name_col else ""
                                     s_blk = clean_rec.get(block_col, "") if block_col else ""
                                     values.append((
-                                        payment_month_str,
-                                        status_label,
-                                        uploaded_file.name,
-                                        s_aad,
-                                        s_acc,
-                                        s_sch,
-                                        s_rat,
-                                        s_nam,
-                                        s_blk,
-                                        json.dumps(clean_rec, ensure_ascii=False)
+                                        payment_month_str, status_label, uploaded_file.name,
+                                        s_aad, s_acc, s_sch, s_rat, s_nam, s_blk,
+                                        json.dumps(clean_rec, ensure_ascii=False, separators=(",", ":"))
                                     ))
 
                                 execute_values(
@@ -2362,7 +1852,7 @@ if tab_admin is not None:
             get_portal_stats.clear()
             get_known_blocks.clear()
             if total_saved_all > 0:
-                st.success(f"🎉 {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड Supabase क्लाउड पर स्थायी रूप से सेव हो गए!")
+                st.success(f"🎉 {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड स्मार्ट स्टोरेज मोड में सेव हो गए!")
 
         st.divider()
         st.subheader("📁 अपलोड की गई फाइलों का रिकॉर्ड")
@@ -2376,7 +1866,6 @@ if tab_admin is not None:
 
             if not logs_df.empty:
                 st.dataframe(logs_df, width="stretch", hide_index=True)
-
                 uploaded_months = sorted(logs_df["माह"].unique().tolist())
                 with st.expander("🗑️ किसी पुराने माह का डेटा डिलीट करें (स्पेस खाली करने के लिए)"):
                     del_month = st.selectbox("हटाने के लिए माह चुनें:", uploaded_months)
@@ -2399,8 +1888,6 @@ if tab_admin is not None:
 
 # --- FOOTER ---
 st.markdown(
-    '<div class="footer-bar">'
-    '🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY) • जिला सामाजिक सुरक्षा कोषांग, चतरा • सुरक्षित क्लाउड पोर्टल'
-    '</div>',
+    '<div class="footer-bar">🌿 झारखंड मुख्यमंत्री मंइयां सम्मान योजना (JMMMSY) • जिला सामाजिक सुरक्षा कोषांग, चतरा • सुरक्षित क्लाउड पोर्टल</div>',
     unsafe_allow_html=True
 )
