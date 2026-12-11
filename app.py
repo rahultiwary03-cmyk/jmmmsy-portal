@@ -107,6 +107,7 @@ header[data-testid="stHeader"] { display: none !important; }
     border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; flex-wrap: wrap;
     gap: 10px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08); margin-bottom: 14px;
 }
+.role-chip-admin { background: linear-gradient(90deg, #B91C1C, #DC2626); color: #FFFFFF; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; }
 .role-chip-dist { background: linear-gradient(90deg, #047857, #0284C7); color: #FFFFFF; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; }
 .role-chip-blk { background: linear-gradient(90deg, #7C3AED, #2563EB); color: #FFFFFF; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; }
 .user-bar-text { font-size: 0.9rem; color: #0F172A; font-weight: 700; }
@@ -194,11 +195,13 @@ header[data-testid="stHeader"] { display: none !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# --- DISTRICT ADMIN CREDENTIALS & WHATSAPP ESCALATION NUMBER ---
+# --- CREDENTIALS & WHATSAPP ESCALATION NUMBER ---
 AUTH_SALT = st.secrets.get("AUTH_SALT", "jmmmsy_chatra_secure_2026")
-DEFAULT_DIST_MOBILE = re.sub(r"\D", "", str(st.secrets.get("DISTRICT_MOBILE", "8521413089")))
-DEFAULT_DIST_PWD = str(st.secrets.get("ADMIN_PASSWORD", "Rahul@1995"))
-DISTRICT_WHATSAPP_NO = f"91{DEFAULT_DIST_MOBILE}" if len(DEFAULT_DIST_MOBILE) == 10 else "918521413089"
+SUPER_ADMIN_ID = str(st.secrets.get("SUPER_ADMIN_ID", "Admin")).strip()
+SUPER_ADMIN_PWD = str(st.secrets.get("SUPER_ADMIN_PASSWORD", "Admin@3089"))
+DISTRICT_LOGIN_MOBILE = re.sub(r"\D", "", str(st.secrets.get("DISTRICT_MOBILE", "8521413089")))
+DISTRICT_LOGIN_PWD = str(st.secrets.get("DISTRICT_PASSWORD", "Rahul@1995"))
+DISTRICT_WHATSAPP_NO = f"91{DISTRICT_LOGIN_MOBILE}" if len(DISTRICT_LOGIN_MOBILE) == 10 else "918521413089"
 
 CHATRA_DEFAULT_BLOCKS = [
     "CHATRA", "HUNTERGANJ", "PRATAPPUR", "SIMARIA", "TANDWA",
@@ -209,11 +212,14 @@ CHATRA_DEFAULT_BLOCKS = [
 def hash_password(raw_pwd):
     return hashlib.sha256(f"{AUTH_SALT}:{str(raw_pwd).strip()}".encode("utf-8")).hexdigest()
 
-def normalize_mobile(val):
-    digits = re.sub(r"\D", "", str(val or ""))
-    if len(digits) == 12 and digits.startswith("91"):
-        digits = digits[2:]
-    return digits
+def normalize_login_id(val):
+    raw = str(val or "").strip()
+    digits = re.sub(r"\D", "", raw)
+    if digits and len(digits) == len(raw.replace("+", "").replace("-", "").replace(" ", "")):
+        if len(digits) == 12 and digits.startswith("91"):
+            digits = digits[2:]
+        return digits
+    return raw
 
 def build_district_wa_url(message_text):
     return f"https://wa.me/{DISTRICT_WHATSAPP_NO}?text={urllib.parse.quote(message_text, safe='')}"
@@ -227,7 +233,6 @@ def get_conn():
 
 @st.cache_resource
 def init_db_once():
-    """Run schema initialization once per app boot (reduces DB load on every refresh)."""
     conn = get_conn()
     cur = conn.cursor()
     cur.execute("""
@@ -248,7 +253,6 @@ def init_db_once():
     cur.execute("ALTER TABLE beneficiaries ADD COLUMN IF NOT EXISTS search_name TEXT;")
     cur.execute("ALTER TABLE beneficiaries ADD COLUMN IF NOT EXISTS search_block TEXT;")
 
-    # Lean Partial Indexes (saves 40-60% storage by skipping empty strings)
     cur.execute("CREATE INDEX IF NOT EXISTS idx_aadhaar_p ON beneficiaries(search_aadhaar) WHERE search_aadhaar <> '';")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_account_p ON beneficiaries(search_account) WHERE search_account <> '';")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_scheme_p ON beneficiaries(search_scheme) WHERE search_scheme <> '';")
@@ -313,15 +317,30 @@ def init_db_once():
 
     cur.execute("DELETE FROM portal_users WHERE mobile_number = '9999999999';")
 
-    if len(DEFAULT_DIST_MOBILE) == 10:
+    # 1. Seed Super Admin (Admin / Admin@3089) — Full Access
+    cur.execute("""
+        INSERT INTO portal_users (mobile_number, full_name, role, assigned_block, password_hash, is_active, created_at)
+        VALUES (%s, %s, 'ADMIN', 'ALL', %s, TRUE, %s)
+        ON CONFLICT (mobile_number) DO UPDATE
+        SET role = 'ADMIN', assigned_block = 'ALL', is_active = TRUE;
+    """, (
+        SUPER_ADMIN_ID,
+        "सुपर एडमिन (चतरा)",
+        hash_password(SUPER_ADMIN_PWD),
+        ist_now("%Y-%m-%d %H:%M")
+    ))
+
+    # 2. Seed / Convert 8521413089 / Rahul@1995 — District Check-Only Login
+    if len(DISTRICT_LOGIN_MOBILE) == 10:
         cur.execute("""
             INSERT INTO portal_users (mobile_number, full_name, role, assigned_block, password_hash, is_active, created_at)
             VALUES (%s, %s, 'DISTRICT', 'ALL', %s, TRUE, %s)
-            ON CONFLICT (mobile_number) DO NOTHING;
+            ON CONFLICT (mobile_number) DO UPDATE
+            SET role = 'DISTRICT', assigned_block = 'ALL', full_name = 'जिला लॉगिन (चतरा)';
         """, (
-            DEFAULT_DIST_MOBILE,
-            "जिला एडमिन (चतरा)",
-            hash_password(DEFAULT_DIST_PWD),
+            DISTRICT_LOGIN_MOBILE,
+            "जिला लॉगिन (चतरा)",
+            hash_password(DISTRICT_LOGIN_PWD),
             ist_now("%Y-%m-%d %H:%M")
         ))
 
@@ -352,7 +371,7 @@ def mask_query_for_log(raw_query):
         return mask_sensitive(s, False)
     return s[:60]
 
-def record_login_event(mobile_num, full_name, role, assigned_block, status_label):
+def record_login_event(login_id, full_name, role, assigned_block, status_label):
     try:
         conn = get_conn()
         cur = conn.cursor()
@@ -360,7 +379,7 @@ def record_login_event(mobile_num, full_name, role, assigned_block, status_label
             INSERT INTO login_logs (mobile_number, full_name, role, assigned_block, login_status, logged_at)
             VALUES (%s, %s, %s, %s, %s, %s);
         """, (
-            mobile_num,
+            login_id,
             full_name or "अज्ञात यूजर",
             role or "-",
             assigned_block or "-",
@@ -398,13 +417,13 @@ def record_search_event(user_dict, search_type, query_text, results_count):
     except Exception:
         pass
 
-def get_user_meta_by_mobile(mobile_num):
+def get_user_meta_by_login(login_id):
     try:
         conn = get_conn()
         cur = conn.cursor()
         cur.execute(
-            "SELECT full_name, role, assigned_block FROM portal_users WHERE mobile_number = %s LIMIT 1;",
-            (mobile_num,)
+            "SELECT full_name, role, assigned_block FROM portal_users WHERE LOWER(mobile_number) = LOWER(%s) LIMIT 1;",
+            (login_id,)
         )
         row = cur.fetchone()
         cur.close()
@@ -413,9 +432,9 @@ def get_user_meta_by_mobile(mobile_num):
     except Exception:
         return ("अज्ञात यूजर", "-", "-")
 
-def authenticate_user(mobile_input, password_input):
-    mob = normalize_mobile(mobile_input)
-    if len(mob) != 10 or not password_input:
+def authenticate_user(login_input, password_input):
+    lid = normalize_login_id(login_input)
+    if not lid or not password_input:
         return None
     pwd_hash = hash_password(password_input)
     conn = get_conn()
@@ -423,9 +442,9 @@ def authenticate_user(mobile_input, password_input):
     cur.execute("""
         SELECT id, mobile_number, full_name, role, assigned_block, is_active
         FROM portal_users
-        WHERE mobile_number = %s AND password_hash = %s
+        WHERE LOWER(mobile_number) = LOWER(%s) AND password_hash = %s
         LIMIT 1;
-    """, (mob, pwd_hash))
+    """, (lid, pwd_hash))
     row = cur.fetchone()
     cur.close()
     conn.close()
@@ -490,7 +509,6 @@ DROP_COL_TOKENS = (
 )
 
 def select_essential_columns(all_columns, force_keep_cols):
-    """Storage-saving filter: keep only meaningful columns (cuts DB size by ~60%)."""
     keep = []
     force_set = {c for c in force_keep_cols if c}
     for col in all_columns:
@@ -637,13 +655,9 @@ def show_status_popup(popup_data):
             f'<div class="popup-balloon-row">🎈🎊🎉🎈🥳🎈</div>'
             f'<div class="popup-title-succ">✅ बधाई हो! भुगतान सफल रहा</div>'
             f'<div class="popup-name">👤 {ben_name}</div>'
-            f'<div>'
-            f'<span class="popup-chip">📅 माह: {month}</span>'
-            f'<span class="popup-chip">💰 राशि: {amount}</span>'
-            f'{acc_chip}{bank_chip}{date_chip}'
-            f'</div>'
+            f'<div><span class="popup-chip">📅 माह: {month}</span><span class="popup-chip">💰 राशि: {amount}</span>{acc_chip}{bank_chip}{date_chip}</div>'
             f'<p style="margin-top:14px;color:#065F46;font-weight:700;font-size:0.95rem;">{solution}</p>'
-            f'<p style="margin-top:10px;color:#047857;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे पूरा कार्ड देखें या रसीद प्रिंट करें।</p>'
+            f'<p style="margin-top:10px;color:#047857;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे पूरा कार्ड देखें, Status JPG डाउनलोड करें या रसीद प्रिंट करें।</p>'
             f'</div>',
             unsafe_allow_html=True
         )
@@ -658,12 +672,9 @@ def show_status_popup(popup_data):
             f'<div class="popup-sad-emoji">{sad_face}</div>'
             f'<div class="{title_cls}">{status_lbl}</div>'
             f'<div class="popup-name">👤 {ben_name}</div>'
-            f'<div>'
-            f'<span class="popup-chip">📅 माह: {month}</span>'
-            f'<span class="popup-chip">📂 सूची: {status_lbl}</span>'
-            f'</div>'
+            f'<div><span class="popup-chip">📅 माह: {month}</span><span class="popup-chip">📂 सूची: {status_lbl}</span></div>'
             f'<p style="margin-top:14px;color:#7F1D1D;font-weight:700;font-size:0.95rem;">{solution}</p>'
-            f'<p style="margin-top:10px;color:#64748B;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे पूरा विवरण देखें या सुधार हेतु जिला एडमिन को WhatsApp करें।</p>'
+            f'<p style="margin-top:10px;color:#64748B;font-size:0.82rem;">ऊपर <b>✕</b> दबाकर नीचे से Status JPG डाउनलोड करें और सुधार हेतु 8521413089 पर WhatsApp करें।</p>'
             f'</div>',
             unsafe_allow_html=True
         )
@@ -764,6 +775,127 @@ function printReceipt() {{
 </script>
 """, height=48)
 
+def render_jpg_download_button(month, status, is_success, ben_name, amount, fields_list, solution_text):
+    """Generates a clean Status Card JPG directly in browser via HTML5 Canvas (zero Python deps)."""
+    payload = {
+        "month": str(month),
+        "status": str(status),
+        "is_success": bool(is_success),
+        "ben_name": str(ben_name or "N/A"),
+        "amount": str(amount or "₹2,500"),
+        "fields": [[str(k), str(v)] for k, v in fields_list[:10] if v],
+        "solution": str(solution_text or ""),
+        "time": ist_now("%d-%m-%Y %I:%M %p")
+    }
+    safe_data = json.dumps(payload, ensure_ascii=False)
+    components.html(f"""
+<button onclick="downloadStatusJPG()" style="width:100%;background:linear-gradient(90deg,#EFF6FF,#DBEAFE);color:#1E40AF;border:2px solid #2563EB;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;cursor:pointer;font-family:sans-serif;box-shadow:0 3px 8px rgba(37,99,235,0.15);">📸 Status JPG डाउनलोड करें (WhatsApp हेतु)</button>
+<script>
+function wrapLines(ctx, text, maxWidth) {{
+    var words = text.split(' ');
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {{
+        var test = cur ? cur + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && cur) {{
+            lines.push(cur);
+            cur = words[i];
+        }} else {{
+            cur = test;
+        }}
+    }}
+    if (cur) lines.push(cur);
+    return lines;
+}}
+function downloadStatusJPG() {{
+    var d = {safe_data};
+    var canvas = document.createElement('canvas');
+    var W = 900;
+    var rowCount = d.fields.length;
+    var H = 370 + (rowCount * 38) + 120;
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // Header
+    ctx.fillStyle = d.is_success ? '#059669' : '#DC2626';
+    ctx.fillRect(0, 0, W, 115);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 26px Arial, sans-serif';
+    ctx.fillText('JMMMSY Payment Status Card (चतरा)', 32, 46);
+    ctx.font = 'bold 19px Arial, sans-serif';
+    ctx.fillText('माह: ' + d.month + '   |   स्थिति: ' + d.status, 32, 86);
+
+    // Beneficiary strip
+    ctx.fillStyle = '#F0FDF4';
+    ctx.fillRect(24, 132, W - 48, 76);
+    ctx.strokeStyle = '#86EFAC';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 132, W - 48, 76);
+
+    ctx.fillStyle = '#065F46';
+    ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText('लाभार्थी का नाम:', 42, 160);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = 'bold 25px Arial, sans-serif';
+    ctx.fillText(d.ben_name, 42, 194);
+
+    ctx.fillStyle = d.is_success ? '#047857' : '#B91C1C';
+    ctx.font = 'bold 28px Arial, sans-serif';
+    ctx.fillText(d.amount, W - 180, 182);
+
+    // Fields table
+    var y = 232;
+    for (var i = 0; i < d.fields.length; i++) {{
+        ctx.fillStyle = (i % 2 === 0) ? '#F8FAFC' : '#FFFFFF';
+        ctx.fillRect(24, y, W - 48, 36);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(24, y, W - 48, 36);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(d.fields[i][0], 38, y + 24);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(d.fields[i][1].slice(0, 52), 340, y + 24);
+        y += 38;
+    }}
+
+    // Solution box
+    y += 14;
+    ctx.fillStyle = d.is_success ? '#ECFDF5' : '#FEF2F2';
+    ctx.fillRect(24, y, W - 48, 92);
+    ctx.strokeStyle = d.is_success ? '#10B981' : '#EF4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, y, W - 48, 92);
+
+    ctx.fillStyle = d.is_success ? '#065F46' : '#991B1B';
+    ctx.font = 'bold 15px Arial, sans-serif';
+    var lines = wrapLines(ctx, 'समाधान / टिप्पणी: ' + d.solution, W - 80);
+    for (var j = 0; j < Math.min(lines.length, 3); j++) {{
+        ctx.fillText(lines[j], 38, y + 28 + (j * 24));
+    }}
+
+    // Footer
+    ctx.fillStyle = '#64748B';
+    ctx.font = '13px Arial, sans-serif';
+    ctx.fillText('जिला सामाजिक सुरक्षा कोषांग, चतरा  |  समय: ' + d.time, 28, H - 18);
+
+    var link = document.createElement('a');
+    var cleanName = d.ben_name.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) || 'Status';
+    link.download = 'JMMMSY_' + cleanName + '.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+}}
+</script>
+""", height=48)
+
 # --- ANIMATED HERO HEADER ---
 st.markdown(
     '<div class="hero-banner">'
@@ -775,39 +907,39 @@ st.markdown(
 )
 
 # ==========================================================
-# LOGIN GATE (FULL PRIVATE PORTAL — MOBILE NUMBER + PASSWORD)
+# LOGIN GATE (ADMIN / DISTRICT / BLOCK LOGIN)
 # ==========================================================
 if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
     _, mid_col, _ = st.columns([1, 1.5, 1])
     with mid_col:
         st.markdown(
             '<div class="login-header-card">'
-            '<div class="login-badge">🔐 अधिकृत लॉगिन (District / Block Login)</div>'
-            '<div class="login-title">मोबाइल नंबर से लॉगिन करें</div>'
-            '<p class="login-sub">जिला एवं सभी प्रखंडों के अधिकृत ऑपरेटर अपने पंजीकृत 10 अंकों के मोबाइल नंबर से लॉगिन करें।</p>'
+            '<div class="login-badge">🔐 अधिकृत लॉगिन (Admin / District / Block)</div>'
+            '<div class="login-title">लॉगिन आईडी / मोबाइल नंबर दर्ज करें</div>'
+            '<p class="login-sub">जिला एवं सभी प्रखंडों के अधिकृत ऑपरेटर अपने पंजीकृत 10 अंकों के मोबाइल नंबर (या Admin ID) से लॉगिन करें।</p>'
             '</div>',
             unsafe_allow_html=True
         )
         with st.form("login_form", clear_on_submit=False):
-            login_mobile = st.text_input("📱 पंजीकृत मोबाइल नंबर (10 अंक):", max_chars=10, placeholder="अपना 10 अंकों का मोबाइल नंबर दर्ज करें...")
+            login_id_input = st.text_input("📱 मोबाइल नंबर / लॉगिन आईडी:", max_chars=30, placeholder="10 अंकों का मोबाइल नंबर या Admin दर्ज करें...")
             login_pwd = st.text_input("🔑 पासवर्ड (Password):", type="password", placeholder="अपना पासवर्ड दर्ज करें...")
             login_btn = st.form_submit_button("🔓 पोर्टल में लॉगिन करें", type="primary", width="stretch")
 
         if login_btn:
-            cleaned_mob = normalize_mobile(login_mobile)
-            if len(cleaned_mob) != 10:
-                st.error("⚠️ कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।")
+            cleaned_lid = normalize_login_id(login_id_input)
+            if not cleaned_lid:
+                st.error("⚠️ कृपया मोबाइल नंबर या लॉगिन आईडी दर्ज करें।")
             elif not login_pwd:
                 st.error("⚠️ कृपया पासवर्ड दर्ज करें।")
             else:
-                user_obj = authenticate_user(cleaned_mob, login_pwd)
+                user_obj = authenticate_user(cleaned_lid, login_pwd)
                 if user_obj is None:
-                    u_name, u_role, u_blk = get_user_meta_by_mobile(cleaned_mob)
-                    record_login_event(cleaned_mob, u_name, u_role, u_blk, "Failed")
-                    st.error("❌ गलत मोबाइल नंबर या पासवर्ड! कृपया जिला कार्यालय से संपर्क करें।")
+                    u_name, u_role, u_blk = get_user_meta_by_login(cleaned_lid)
+                    record_login_event(cleaned_lid, u_name, u_role, u_blk, "Failed")
+                    st.error("❌ गलत लॉगिन आईडी या पासवर्ड! कृपया जिला कार्यालय से संपर्क करें।")
                 elif user_obj.get("blocked"):
                     record_login_event(user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "Deactivated")
-                    st.error("🚫 यह मोबाइल नंबर निष्क्रिय (Deactivated) किया गया है। जिला एडमिन से संपर्क करें।")
+                    st.error("🚫 यह आईडी निष्क्रिय (Deactivated) की गई है। एडमिन से संपर्क करें।")
                 else:
                     record_login_event(user_obj["mobile"], user_obj["name"], user_obj["role"], user_obj["block"], "Success")
                     st.session_state["auth_user"] = user_obj
@@ -824,23 +956,26 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
 # AUTHENTICATED PORTAL AREA
 # ==========================================================
 user = st.session_state["auth_user"]
-IS_DISTRICT = (user["role"] == "DISTRICT")
-USER_BLOCK = "ALL" if IS_DISTRICT else user["block"]
+USER_ROLE = user["role"]
+IS_SUPER_ADMIN = (USER_ROLE == "ADMIN")
+IS_ALL_BLOCKS = USER_ROLE in ("ADMIN", "DISTRICT")
+USER_BLOCK = "ALL" if IS_ALL_BLOCKS else user["block"]
 
 u_col1, u_col_wa, u_col2, u_col3 = st.columns([2.8, 1.35, 0.95, 0.8])
 with u_col1:
-    role_badge = (
-        '<span class="role-chip-dist">🏛️ DISTRICT ADMIN (सभी प्रखंड)</span>'
-        if IS_DISTRICT
-        else f'<span class="role-chip-blk">🏘️ BLOCK: {html.escape(USER_BLOCK)}</span>'
-    )
+    if IS_SUPER_ADMIN:
+        role_badge = '<span class="role-chip-admin">🛡️ SUPER ADMIN (Full Access)</span>'
+    elif USER_ROLE == "DISTRICT":
+        role_badge = '<span class="role-chip-dist">🏛️ DISTRICT LOGIN (सभी प्रखंड — Check Only)</span>'
+    else:
+        role_badge = f'<span class="role-chip-blk">🏘️ BLOCK: {html.escape(USER_BLOCK)}</span>'
     st.markdown(
-        f'<div class="user-bar">{role_badge}<span class="user-bar-text">👤 {html.escape(user["name"])}  |  📱 {html.escape(user["mobile"])}</span></div>',
+        f'<div class="user-bar">{role_badge}<span class="user-bar-text">👤 {html.escape(user["name"])}  |  🆔 {html.escape(user["mobile"])}</span></div>',
         unsafe_allow_html=True
     )
 with u_col_wa:
     with st.popover("🛠️ सुधार / समस्या भेजें", use_container_width=True):
-        st.markdown("##### जिला एडमिन (8521413089) को सुधार हेतु भेजें")
+        st.markdown("##### WhatsApp (8521413089) पर समस्या / सुधार भेजें")
         g_ben = st.text_input("लाभार्थी का नाम:", key="g_wa_ben", placeholder="लाभार्थी का नाम लिखें...")
         g_id = st.text_input("खाता / स्कीम / राशन आईडी:", key="g_wa_id", placeholder="आईडी या खाता संख्या...")
         g_type = st.selectbox(
@@ -867,6 +1002,7 @@ with u_col_wa:
             f"समय: {ist_now('%d-%m-%Y %I:%M %p')}"
         )
         st.link_button("📲 WhatsApp (8521413089) पर भेजें", build_district_wa_url(g_msg), type="primary", width="stretch")
+        st.caption("नोट: डाउनलोड किया गया Status JPG आप खुले WhatsApp चैट में अटैच कर सकते हैं।")
 with u_col2:
     with st.popover("🔑 पासवर्ड", use_container_width=True):
         with st.form("self_pwd_form", clear_on_submit=True):
@@ -898,26 +1034,36 @@ with u_col3:
 
 # --- LIVE KPI DASHBOARD STRIP ---
 tot_records, tot_months, avail_months = get_portal_stats(USER_BLOCK)
-scope_label = "कुल जिला रिकॉर्ड" if IS_DISTRICT else f"{USER_BLOCK} प्रखंड रिकॉर्ड"
+scope_label = "कुल जिला रिकॉर्ड" if IS_ALL_BLOCKS else f"{USER_BLOCK} प्रखंड रिकॉर्ड"
+access_label = "Super Admin ⚡" if IS_SUPER_ADMIN else ("District Check-Only" if USER_ROLE == "DISTRICT" else html.escape(USER_BLOCK))
 st.markdown(
     f'<div class="kpi-grid">'
     f'<div class="kpi-card"><div class="kpi-icon kpi-icon-green">📊</div><div><div class="kpi-label">{html.escape(scope_label)}</div><div class="kpi-val">{tot_records:,}</div></div></div>'
     f'<div class="kpi-card"><div class="kpi-icon kpi-icon-blue">📅</div><div><div class="kpi-label">उपलब्ध भुगतान माह</div><div class="kpi-val">{tot_months} माह</div></div></div>'
-    f'<div class="kpi-card"><div class="kpi-icon kpi-icon-purple">🔐</div><div><div class="kpi-label">एक्सेस स्तर</div><div class="kpi-val">{"District All ⚡" if IS_DISTRICT else html.escape(USER_BLOCK)}</div></div></div>'
+    f'<div class="kpi-card"><div class="kpi-icon kpi-icon-purple">🔐</div><div><div class="kpi-label">एक्सेस स्तर</div><div class="kpi-val">{access_label}</div></div></div>'
     f'</div>',
     unsafe_allow_html=True
 )
 
-if IS_DISTRICT:
+# --- ROLE-BASED TABS ---
+if IS_SUPER_ADMIN:
     tab1, tab2, tab_users, tab_admin = st.tabs([
         "🔍 भुगतान स्थिति खोजें",
         "📑 बल्क जांच (Bulk Search)",
         "👥 यूजर, लॉगिन व सर्च लॉग",
         "📤 एडमिन पैनल एवं रिपोर्ट"
     ])
-    tab_block_report = None
+    tab_report = None
+elif USER_ROLE == "DISTRICT":
+    tab1, tab2, tab_report = st.tabs([
+        "🔍 भुगतान स्थिति खोजें",
+        "📑 बल्क जांच (Bulk Search)",
+        "📊 जिला सारांश रिपोर्ट"
+    ])
+    tab_users = None
+    tab_admin = None
 else:
-    tab1, tab2, tab_block_report = st.tabs([
+    tab1, tab2, tab_report = st.tabs([
         "🔍 भुगतान स्थिति खोजें",
         "📑 बल्क जांच (Bulk Search)",
         f"📊 {USER_BLOCK} प्रखंड रिपोर्ट"
@@ -947,7 +1093,7 @@ with tab1:
         else:
             c_n, c_b, c_mo = st.columns([1.5, 1, 1])
             name_query = c_n.text_input("लाभार्थी का नाम (Applicant Name):", placeholder="उदाहरण: Saira Khatoon").strip()
-            if IS_DISTRICT:
+            if IS_ALL_BLOCKS:
                 block_query = c_b.text_input("प्रखंड (Block - वैकल्पिक):", placeholder="उदाहरण: PRATAPPUR").strip()
             else:
                 block_query = c_b.text_input("प्रखंड (लॉक्ड):", value=USER_BLOCK, disabled=True).strip()
@@ -1018,7 +1164,7 @@ with tab1:
                             )
                         """
                         params = [f"%{name_query}%", f"%{name_query}%"]
-                        effective_blk = block_query if IS_DISTRICT else USER_BLOCK
+                        effective_blk = block_query if IS_ALL_BLOCKS else USER_BLOCK
                         query, params = append_block_filter(query, params, effective_blk)
                         if selected_month != "सभी माह (All Months)":
                             query += " AND payment_month = %s"
@@ -1183,8 +1329,11 @@ with tab1:
                 )
                 st.markdown(card_html, unsafe_allow_html=True)
 
-                b_col1, b_col2 = st.columns(2)
+                # --- 3 ACTION BUTTONS: STATUS JPG + WHATSAPP 8521413089 + PRINT ---
+                b_col1, b_col2, b_col3 = st.columns(3)
                 with b_col1:
+                    render_jpg_download_button(month, display_status, success_sheet_flag, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
+                with b_col2:
                     wa_admin_msg = (
                         f"*JMMMSY भुगतान समस्या / जांच अनुरोध ({month})*\n"
                         f"प्रखंड: {blk_val or USER_BLOCK}\n"
@@ -1196,12 +1345,12 @@ with tab1:
                         f"टिप्पणी: {reason_val or solution_text}\n"
                         f"कृपया इस मामले की जांच कर समाधान करने की कृपा करें।"
                     )
-                    st.link_button("📲 समस्या सुधार हेतु WhatsApp भेजें (8521413089)", build_district_wa_url(wa_admin_msg), width="stretch")
-
-                with b_col2:
+                    st.link_button("📲 WhatsApp भेजें (8521413089)", build_district_wa_url(wa_admin_msg), width="stretch")
+                with b_col3:
                     render_print_button(month, display_status, ben_name or "N/A", amount_val or "₹2,500", card_fields, solution_text)
 
-                with st.expander("✍️ सुधार का कारण / संदेश लिखकर जिला एडमिन (8521413089) को भेजें"):
+                with st.expander("✍️ समस्या / सुधार लिखकर Status JPG के साथ WhatsApp (8521413089) पर भेजें"):
+                    st.caption("1️⃣ ऊपर से **📸 Status JPG डाउनलोड करें** → 2️⃣ नीचे अपनी समस्या लिखें → 3️⃣ **WhatsApp (8521413089)** खोलकर डाउनलोड किया JPG अटैच कर दें।")
                     custom_note = st.text_area(
                         "सुधार हेतु संदेश लिखें:",
                         key=f"card_fix_note_{idx}",
@@ -1218,7 +1367,7 @@ with tab1:
                         f"वर्तमान स्थिति: {display_status}\n"
                         f"*ऑपरेटर का सुधार संदेश:*\n{custom_note.strip() or 'कृपया इस लाभार्थी के विवरण की जांच कर सुधार करें।'}"
                     )
-                    st.link_button("📲 लिखा हुआ सुधार संदेश 8521413089 पर भेजें", build_district_wa_url(wa_custom_msg), type="primary", width="stretch")
+                    st.link_button("📲 लिखा हुआ संदेश 8521413089 पर WhatsApp करें", build_district_wa_url(wa_custom_msg), type="primary", width="stretch")
 
                 extra_details = {}
                 for k, v in clean_details.items():
@@ -1240,7 +1389,7 @@ with tab1:
         else:
             if should_trigger:
                 st.session_state["last_search_state"]["trigger_effects"] = False
-            blk_hint = "" if IS_DISTRICT else f"<li><b>प्रखंड सीमा:</b> आपकी आईडी केवल <b>{html.escape(USER_BLOCK)}</b> प्रखंड के रिकॉर्ड देखने के लिए अधिकृत है।</li>"
+            blk_hint = "" if IS_ALL_BLOCKS else f"<li><b>प्रखंड सीमा:</b> आपकी आईडी केवल <b>{html.escape(USER_BLOCK)}</b> प्रखंड के रिकॉर्ड देखने के लिए अधिकृत है।</li>"
             st.markdown(
                 '<div class="notfound-card">'
                 '<div class="notfound-title">😔 कोई रिकॉर्ड नहीं मिला — कृपया इन बातों की जांच करें:</div>'
@@ -1251,7 +1400,7 @@ with tab1:
                 f'{blk_hint}</ul></div>',
                 unsafe_allow_html=True
             )
-            nf_note = st.text_input("✍️ रिकॉर्ड न मिलने पर जिला एडमिन (8521413089) को संदेश लिखें:", key="nf_wa_note", placeholder="लाभार्थी का नाम और समस्या लिखें...")
+            nf_note = st.text_input("✍️ रिकॉर्ड न मिलने पर 8521413089 को संदेश लिखें:", key="nf_wa_note", placeholder="लाभार्थी का नाम और समस्या लिखें...")
             nf_msg = (
                 f"*JMMMSY रिकॉर्ड Not Found शिकायत*\n"
                 f"प्रखंड: {USER_BLOCK}\n"
@@ -1267,7 +1416,7 @@ with tab1:
 # ==========================================
 with tab2:
     st.subheader("📑 एक साथ कई लाभार्थियों की स्थिति जांचें (Bulk Check)")
-    if not IS_DISTRICT:
+    if not IS_ALL_BLOCKS:
         st.info(f"🔒 यह बल्क जांच केवल **{USER_BLOCK}** प्रखंड के रिकॉर्ड्स पर लागू होगी।")
 
     b_c1, b_c2 = st.columns([2, 1])
@@ -1392,66 +1541,67 @@ with tab2:
                     st.error(f"बल्क जांच में त्रुटि: {e}")
 
 # ==========================================
-# BLOCK REPORT TAB
+# SUMMARY REPORT TAB (FOR DISTRICT & BLOCK CHECK-ONLY LOGINS)
 # ==========================================
-if tab_block_report is not None:
-    with tab_block_report:
-        st.subheader(f"📊 {USER_BLOCK} प्रखंड — भुगतान सारांश रिपोर्ट")
-        blk_rep_month = st.selectbox("माह चुनें:", ["सभी माह (All Months)"] + avail_months, key="blk_rep_mo")
-        if st.button("📈 अपने प्रखंड की रिपोर्ट लोड करें", type="primary", width="stretch"):
+if tab_report is not None:
+    with tab_report:
+        rep_title = "📊 जिला (सभी प्रखंड) — भुगतान सारांश रिपोर्ट" if USER_ROLE == "DISTRICT" else f"📊 {USER_BLOCK} प्रखंड — भुगतान सारांश रिपोर्ट"
+        st.subheader(rep_title)
+        rep_month = st.selectbox("माह चुनें:", ["सभी माह (All Months)"] + avail_months, key="blk_rep_mo")
+        if st.button("📈 सारांश रिपोर्ट लोड करें", type="primary", width="stretch"):
             with st.spinner("रिपोर्ट तैयार हो रही है..."):
                 try:
                     conn = get_conn()
                     q = "SELECT payment_month AS माह, sheet_status AS श्रेणी, COUNT(*) AS कुल_रिकॉर्ड FROM beneficiaries WHERE 1=1"
                     p = []
                     q, p = append_block_filter(q, p, USER_BLOCK)
-                    if blk_rep_month != "सभी माह (All Months)":
+                    if rep_month != "सभी माह (All Months)":
                         q += " AND payment_month = %s"
-                        p.append(blk_rep_month)
+                        p.append(rep_month)
                     q += " GROUP BY payment_month, sheet_status ORDER BY कुल_रिकॉर्ड DESC;"
-                    blk_df = pd.read_sql_query(q, conn, params=tuple(p))
+                    rep_df = pd.read_sql_query(q, conn, params=tuple(p) if p else None)
                     conn.close()
 
-                    if not blk_df.empty:
-                        st.bar_chart(blk_df.set_index("श्रेणी")["कुल_रिकॉर्ड"])
-                        st.dataframe(blk_df, width="stretch", hide_index=True)
+                    if not rep_df.empty:
+                        st.bar_chart(rep_df.set_index("श्रेणी")["कुल_रिकॉर्ड"])
+                        st.dataframe(rep_df, width="stretch", hide_index=True)
                         st.download_button(
-                            label=f"📥 {USER_BLOCK} रिपोर्ट Excel (.xlsx) डाउनलोड करें",
-                            data=to_excel_bytes(blk_df),
+                            label="📥 रिपोर्ट Excel (.xlsx) डाउनलोड करें",
+                            data=to_excel_bytes(rep_df),
                             file_name=f"JMMMSY_{USER_BLOCK}_Report.xlsx",
                             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                             width="stretch"
                         )
                     else:
-                        st.info("इस प्रखंड के लिए कोई सारांश डेटा उपलब्ध नहीं है।")
+                        st.info("इस श्रेणी के लिए कोई सारांश डेटा उपलब्ध नहीं है।")
                 except Exception as e:
                     st.error(f"रिपोर्ट त्रुटि: {e}")
 
 # ==========================================
-# DISTRICT ADMIN: USERS + SEARCH ACTIVITY + LOGIN HISTORY
+# SUPER ADMIN ONLY: USERS + SEARCH ACTIVITY + LOGIN HISTORY
 # ==========================================
 if tab_users is not None:
     with tab_users:
-        st.subheader("👥 जिला एवं प्रखंड मोबाइल लॉगिन प्रबंधन")
+        st.subheader("👥 जिला एवं प्रखंड लॉगिन प्रबंधन")
         known_blocks = get_known_blocks()
 
-        with st.expander("➕ नया ब्लॉक / जिला मोबाइल लॉगिन बनाएं", expanded=False):
+        with st.expander("➕ नया ब्लॉक / जिला / एडमिन लॉगिन बनाएं", expanded=False):
             with st.form("add_user_form", clear_on_submit=True):
                 u1, u2, u3 = st.columns(3)
-                new_mob = u1.text_input("📱 मोबाइल नंबर (10 अंक):", max_chars=10, placeholder="10 अंकों का नंबर")
-                new_name = u2.text_input("👤 अधिकारी / ऑपरेटर का नाम:", placeholder="उदाहरण: प्रखंड ऑपरेटर हंटरगंज")
-                new_role = u3.selectbox("🛡️ भूमिका (Role):", ["BLOCK", "DISTRICT"])
+                new_mob = u1.text_input("📱 मोबाइल नंबर / लॉगिन आईडी:", max_chars=30, placeholder="10 अंकों का नंबर")
+                new_name = u2.text_input("👤 अधिकारी / ऑपरेटर का नाम:", placeholder="उदाहरण: प्रखंड ऑपरेटर इटखोरी")
+                new_role = u3.selectbox("🛡️ भूमिका (Role):", ["BLOCK", "DISTRICT", "ADMIN"])
 
                 u4, u5, u6 = st.columns(3)
                 sel_blk = u4.selectbox("🏘️ प्रखंड चुनें (Block Role के लिए):", known_blocks + ["अन्य (नीचे लिखें)"])
                 custom_blk = u5.text_input("✏️ कस्टम प्रखंड नाम (यदि 'अन्य' चुना हो):", placeholder="Excel जैसा नाम लिखें")
                 new_pwd = u6.text_input("🔑 शुरुआती पासवर्ड:", type="password", placeholder="कम से कम 6 अक्षर")
 
-                if st.form_submit_button("✅ नया मोबाइल लॉगिन सेव करें", type="primary", width="stretch"):
-                    clean_m = normalize_mobile(new_mob)
-                    assigned_blk = "ALL" if new_role == "DISTRICT" else (custom_blk.strip().upper() if sel_blk == "अन्य (नीचे लिखें)" else sel_blk)
-                    if len(clean_m) != 10:
-                        st.error("⚠️ कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।")
+                if st.form_submit_button("✅ नया लॉगिन सेव करें", type="primary", width="stretch"):
+                    clean_m = normalize_login_id(new_mob)
+                    assigned_blk = "ALL" if new_role in ("DISTRICT", "ADMIN") else (custom_blk.strip().upper() if sel_blk == "अन्य (नीचे लिखें)" else sel_blk)
+                    if not clean_m:
+                        st.error("⚠️ कृपया सही मोबाइल नंबर या लॉगिन आईडी दर्ज करें।")
                     elif not new_name.strip():
                         st.error("⚠️ कृपया अधिकारी/ऑपरेटर का नाम दर्ज करें।")
                     elif new_role == "BLOCK" and not assigned_blk:
@@ -1469,29 +1619,29 @@ if tab_users is not None:
                             conn.commit()
                             cur.close()
                             conn.close()
-                            st.success(f"🎉 मोबाइल नंबर **{clean_m}** ({assigned_blk}) का लॉगिन बन गया है!")
+                            st.success(f"🎉 लॉगिन **{clean_m}** ({new_role} - {assigned_blk}) बन गया है!")
                             st.rerun()
                         except psycopg2.errors.UniqueViolation:
-                            st.error("❌ यह मोबाइल नंबर पहले से पंजीकृत है!")
+                            st.error("❌ यह मोबाइल नंबर / आईडी पहले से पंजीकृत है!")
                         except Exception as e:
                             st.error(f"त्रुटि: {e}")
 
-        st.markdown("#### 📋 पंजीकृत जिला एवं प्रखंड लॉगिन सूची")
+        st.markdown("#### 📋 पंजीकृत लॉगिन सूची")
         try:
             conn = get_conn()
             users_df = pd.read_sql_query("""
-                SELECT mobile_number AS मोबाइल_नंबर, full_name AS नाम, role AS भूमिका,
+                SELECT mobile_number AS लॉगिन_आईडी, full_name AS नाम, role AS भूमिका,
                        assigned_block AS प्रखंड,
                        CASE WHEN is_active THEN '🟢 Active' ELSE '🔴 Inactive' END AS स्थिति,
                        created_at AS बनाया_गया
-                FROM portal_users ORDER BY role DESC, assigned_block ASC;
+                FROM portal_users ORDER BY role ASC, assigned_block ASC;
             """, conn)
             conn.close()
             st.dataframe(users_df, width="stretch", hide_index=True)
 
             if not users_df.empty:
                 with st.expander("🔧 यूजर मैनेज करें (Password Reset / Active-Inactive / Delete)", expanded=False):
-                    mob_options = [f"{r['मोबाइल_नंबर']} — {r['नाम']} ({r['प्रखंड']})" for _, r in users_df.iterrows()]
+                    mob_options = [f"{r['लॉगिन_आईडी']} — {r['नाम']} ({r['भूमिका']} / {r['प्रखंड']})" for _, r in users_df.iterrows()]
                     chosen_mob = st.selectbox("यूजर चुनें:", mob_options).split(" — ")[0].strip()
 
                     m_c1, m_c2, m_c3 = st.columns([1.6, 1, 1])
@@ -1511,7 +1661,7 @@ if tab_users is not None:
                     with m_c2:
                         st.write(""); st.write("")
                         if st.button("🔄 Active / Inactive बदलें", width="stretch"):
-                            if chosen_mob == user["mobile"]:
+                            if chosen_mob.lower() == user["mobile"].lower():
                                 st.warning("आप अपनी खुद की लॉगिन आईडी बंद नहीं कर सकते।")
                             else:
                                 conn = get_conn()
@@ -1524,7 +1674,7 @@ if tab_users is not None:
                     with m_c3:
                         st.write(""); st.write("")
                         if st.button("🗑️ लॉगिन डिलीट करें", width="stretch"):
-                            if chosen_mob == user["mobile"]:
+                            if chosen_mob.lower() == user["mobile"].lower():
                                 st.warning("आप अपनी खुद की लॉगिन आईडी डिलीट नहीं कर सकते।")
                             else:
                                 conn = get_conn()
@@ -1573,7 +1723,7 @@ if tab_users is not None:
                 st.dataframe(blk_sum_df, width="stretch", hide_index=True)
 
                 det_q = """
-                    SELECT searched_at AS समय_IST, mobile_number AS मोबाइल_नंबर, full_name AS नाम,
+                    SELECT searched_at AS समय_IST, mobile_number AS लॉगिन_आईडी, full_name AS नाम,
                            assigned_block AS प्रखंड, search_type AS खोज_प्रकार,
                            search_query AS खोज_विवरण, results_count AS मिले_रिकॉर्ड
                     FROM search_logs WHERE 1=1
@@ -1616,7 +1766,7 @@ if tab_users is not None:
 
         # --- LOGIN HISTORY ---
         st.divider()
-        st.subheader("📜 लॉगिन हिस्ट्री (किस ब्लॉक मोबाइल नंबर ने कब लॉगिन किया)")
+        st.subheader("📜 लॉगिन हिस्ट्री (किसने कब लॉगिन किया)")
         try:
             conn = get_conn()
             cur = conn.cursor()
@@ -1629,7 +1779,7 @@ if tab_users is not None:
             f_status = lf2.selectbox("📌 स्थिति फ़िल्टर:", ["सभी (All)", "Success", "Failed", "Deactivated"], key="log_st_f")
             f_limit = lf3.selectbox("🔢 रिकॉर्ड संख्या:", [50, 100, 300, 500], index=1, key="log_lim_f")
 
-            log_q = "SELECT logged_at AS समय_IST, mobile_number AS मोबाइल_नंबर, full_name AS नाम, role AS भूमिका, assigned_block AS प्रखंड, login_status AS स्थिति FROM login_logs WHERE 1=1"
+            log_q = "SELECT logged_at AS समय_IST, mobile_number AS लॉगिन_आईडी, full_name AS नाम, role AS भूमिका, assigned_block AS प्रखंड, login_status AS स्थिति FROM login_logs WHERE 1=1"
             log_params = []
             if f_block != "सभी प्रखंड (All)":
                 log_q += " AND assigned_block = %s"; log_params.append(f_block)
@@ -1666,7 +1816,7 @@ if tab_users is not None:
             st.error(f"लॉगिन हिस्ट्री त्रुटि: {e}")
 
 # ==========================================
-# DISTRICT ADMIN: STORAGE-SAVING UPLOAD & ANALYTICS
+# SUPER ADMIN ONLY: UPLOAD, FILE-WISE DELETE & ANALYTICS
 # ==========================================
 if tab_admin is not None:
     with tab_admin:
@@ -1674,12 +1824,12 @@ if tab_admin is not None:
         st.markdown(
             f'<div class="metric-box">'
             f'<b>☁️ Supabase क्लाउड स्टोरेज:</b> {db_size} MB / 500 MB (Free Tier)  |  '
-            f'<b>💾 स्मार्ट स्टोरेज मोड:</b> चालू ✅ (केवल जरूरी कॉलम सेव होते हैं)'
+            f'<b>💾 स्मार्ट स्टोरेज मोड:</b> चालू ✅'
             f'</div>',
             unsafe_allow_html=True
         )
         if db_size > 380:
-            st.warning(f"⚠️ स्टोरेज {db_size} MB तक पहुंच गया है। नया माह अपलोड करने से पहले किसी पुराने माह का डेटा डिलीट करें ताकि फ्री लिमिट (500 MB) पार न हो।")
+            st.warning(f"⚠️ स्टोरेज {db_size} MB तक पहुंच गया है। नया माह अपलोड करने से पहले किसी पुरानी/डुप्लीकेट फाइल का डेटा नीचे से डिलीट करें।")
 
         with st.expander("📊 जिला एवं ब्लॉक-वाइज सारांश डैशबोर्ड (Excel Export)", expanded=False):
             dash_month = st.selectbox("रिपोर्ट का माह चुनें:", ["सभी माह (All Months)"] + avail_months, key="dash_mo")
@@ -1747,7 +1897,6 @@ if tab_admin is not None:
         upload_mode = col4.radio("अपलोड मोड:", ["इस माह में जोड़ें (Append)", "इस माह का पुराना डेटा बदलें (Replace)"], index=0)
 
         save_space_mode = st.checkbox("💾 स्मार्ट स्टोरेज सेविंग मोड (सिर्फ जरूरी ~15 कॉलम सेव करें — 60% कम स्पेस, अनुशंसित)", value=True)
-
         uploaded_files = st.file_uploader(f"{payment_month_str} की Excel फाइल अपलोड करें (.xlsx)", type=["xlsx"], accept_multiple_files=True)
 
         if uploaded_files and st.button("🚀 क्लाउड पर सेव करें", type="primary", width="stretch"):
@@ -1855,21 +2004,55 @@ if tab_admin is not None:
                 st.success(f"🎉 {payment_month_str} के कुल {total_saved_all:,} रिकॉर्ड स्मार्ट स्टोरेज मोड में सेव हो गए!")
 
         st.divider()
-        st.subheader("📁 अपलोड की गई फाइलों का रिकॉर्ड")
+        st.subheader("📁 अपलोड की गई फाइलों का रिकॉर्ड एवं फाइल-वाइज डिलीट")
         try:
             conn = get_conn()
             logs_df = pd.read_sql_query(
-                "SELECT payment_month AS माह, file_name AS फाइल, category AS श्रेणी, total_records AS रिकॉर्ड, uploaded_at AS समय FROM upload_logs ORDER BY id DESC",
+                "SELECT id, payment_month AS माह, file_name AS फाइल, category AS श्रेणी, total_records AS रिकॉर्ड, uploaded_at AS समय FROM upload_logs ORDER BY id DESC",
                 conn
             )
             conn.close()
 
             if not logs_df.empty:
-                st.dataframe(logs_df, width="stretch", hide_index=True)
+                st.dataframe(logs_df.drop(columns=["id"]), width="stretch", hide_index=True)
+
+                # --- FILE-WISE DELETE ---
+                with st.expander("🗑️ किसी एक Excel फाइल का डेटा अलग से डिलीट करें (File-wise Delete)", expanded=True):
+                    unique_files_df = logs_df.drop_duplicates(subset=["माह", "फाइल"])
+                    file_options = [
+                        f"{r['माह']}  ||  {r['फाइल']}  ({int(r['रिकॉर्ड']):,} रिकॉर्ड)"
+                        for _, r in unique_files_df.iterrows()
+                    ]
+                    sel_file_opt = st.selectbox("डिलीट करने के लिए Excel फाइल चुनें:", file_options, key="del_file_sel")
+                    chosen_mo = sel_file_opt.split("  ||  ")[0].strip()
+                    chosen_fn = sel_file_opt.split("  ||  ")[1].rsplit("  (", 1)[0].strip()
+
+                    if st.button(f"🗑️ सिर्फ '{chosen_fn}' ({chosen_mo}) का डेटा डिलीट करें", type="primary", width="stretch"):
+                        with st.spinner(f"'{chosen_fn}' के रिकॉर्ड हटाए जा रहे हैं..."):
+                            conn = get_conn()
+                            cur = conn.cursor()
+                            cur.execute(
+                                "DELETE FROM beneficiaries WHERE payment_month = %s AND source_file = %s;",
+                                (chosen_mo, chosen_fn)
+                            )
+                            del_cnt = cur.rowcount
+                            cur.execute(
+                                "DELETE FROM upload_logs WHERE payment_month = %s AND file_name = %s;",
+                                (chosen_mo, chosen_fn)
+                            )
+                            conn.commit()
+                            cur.close()
+                            conn.close()
+                            get_portal_stats.clear()
+                            get_known_blocks.clear()
+                            st.success(f"✅ '{chosen_fn}' के कुल {del_cnt:,} रिकॉर्ड डिलीट हो गए!")
+                            st.rerun()
+
+                # --- MONTH-WISE DELETE ---
                 uploaded_months = sorted(logs_df["माह"].unique().tolist())
-                with st.expander("🗑️ किसी पुराने माह का डेटा डिलीट करें (स्पेस खाली करने के लिए)"):
-                    del_month = st.selectbox("हटाने के लिए माह चुनें:", uploaded_months)
-                    if st.button(f"'{del_month}' का डेटा हटाएं"):
+                with st.expander("🗑️ किसी पूरे माह का डेटा एक साथ डिलीट करें (Month-wise Delete)"):
+                    del_month = st.selectbox("हटाने के लिए माह चुनें:", uploaded_months, key="del_mo_sel")
+                    if st.button(f"'{del_month}' का पूरा डेटा हटाएं", width="stretch"):
                         conn = get_conn()
                         cur = conn.cursor()
                         cur.execute("DELETE FROM beneficiaries WHERE payment_month = %s", (del_month,))
@@ -1879,12 +2062,12 @@ if tab_admin is not None:
                         conn.close()
                         get_portal_stats.clear()
                         get_known_blocks.clear()
-                        st.success(f"✅ {del_month} का डेटा हटा दिया गया है।")
+                        st.success(f"✅ {del_month} का पूरा डेटा हटा दिया गया है।")
                         st.rerun()
             else:
                 st.info("अभी तक किसी भी महीने का डेटा अपलोड नहीं किया गया है।")
-        except Exception:
-            st.info("अभी तक कोई रिकॉर्ड उपलब्ध नहीं है।")
+        except Exception as e:
+            st.error(f"फाइल रिकॉर्ड लोड करने में त्रुटि: {e}")
 
 # --- FOOTER ---
 st.markdown(
